@@ -1,0 +1,41 @@
+name: Deploy to Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true # index/embeddings.npz
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: pip install huggingface_hub==2.7.0
+
+      # 이미 있는 Space에 올리기만 한다. 공식 hub-sync 액션은 Space 생성 요청을
+      # 먼저 보내는데, Docker Space 생성은 유료 플랜이 필요해 실패할 수 있다.
+      - name: Upload to Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        shell: python
+        run: |
+          from huggingface_hub import HfApi
+
+          HfApi().upload_folder(
+              repo_id="restvatikan/hanyang-chatbot",
+              repo_type="space",
+              folder_path=".",
+              ignore_patterns=[".github/**"],
+              delete_patterns="*",
+              commit_message="Deploy ${{ github.sha }}",
+          )

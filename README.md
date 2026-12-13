@@ -64,3 +64,10 @@ streamlit run app.py   # 터미널 2
 ```
 
 `data/`의 원문을 바꿨다면 `python ingest.py`로 인덱스를 다시 만드세요.
+
+## 배포
+
+`main`에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 Hugging Face Space에 파일을 올리고, Space가 다시 빌드됩니다.
+
+- GitHub Actions secret: `HF_TOKEN` (Space 쓰기 권한)
+- Space secret: `OPENAI_API_KEY`, `APP_PASSWORD`

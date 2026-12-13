@@ -1,0 +1,353 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+    --blue: #0e4a84;
+    --blue-dark: #0a3866;
+    --blue-tint: #eaf1f8;
+    --ink: #16202b;
+    --ink-soft: #52606e;
+    --ink-faint: #75818d;
+    --line: #dce3ea;
+    --page: #ffffff;
+    --column: 720px;
+}
+
+/* ---------- 바탕 ---------- */
+
+.stApp,
+.stApp :is(h1, h2, p, li, label, summary, button, input, textarea, [data-testid="stText"]) {
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
+        "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+.stApp {
+    color: var(--ink);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+/* 진행 상태는 대화 안에서 보여 주므로 Streamlit 기본 표시는 숨긴다. */
+[data-testid="stStatusWidget"] {
+    display: none;
+}
+
+[data-testid="stAlert"] p {
+    word-break: keep-all;
+}
+
+[data-testid="stMainBlockContainer"],
+[data-testid="stBottomBlockContainer"] {
+    max-width: var(--column);
+    padding-inline: 1.25rem;
+}
+
+[data-testid="stMainBlockContainer"] {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+[data-testid="stBottomBlockContainer"] {
+    padding-block: 0.75rem 1.5rem;
+}
+
+.stApp :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+/* ---------- 버튼 ---------- */
+
+[data-testid="stButton"] button {
+    border-color: var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+}
+
+[data-testid="stButton"] button:hover {
+    border-color: var(--blue);
+    background: var(--blue-tint);
+    color: var(--blue-dark);
+}
+
+[data-testid="stFormSubmitButton"] button,
+[data-testid="stFormSubmitButton"] button p {
+    color: #ffffff;
+}
+
+/* ---------- 로그인 ---------- */
+
+.st-key-login {
+    max-width: 22rem;
+    margin: 16vh auto 0;
+}
+
+.st-key-login h1 {
+    margin: 0;
+    padding: 0;
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.st-key-login p {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+}
+
+/* ---------- 첫 화면 ---------- */
+
+.st-key-welcome {
+    gap: 0;
+    padding-top: 9vh;
+}
+
+.st-key-welcome h1 {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1.875rem, 6vw, 2.625rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+}
+
+.st-key-welcome p {
+    margin: 1rem 0 2.25rem;
+    color: var(--ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+/* 예시 질문: 조문 목록처럼 줄로 나눈다. */
+.st-key-welcome [data-testid="stButton"] button {
+    justify-content: flex-start;
+    min-height: 3.25rem;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.st-key-welcome [data-testid="stButton"] button::after {
+    content: "→";
+    margin-left: auto;
+    color: var(--ink-faint);
+}
+
+.st-key-welcome [data-testid="stButton"] button:hover {
+    background: var(--blue-tint);
+}
+
+.st-key-welcome [data-testid="stButton"] button p {
+    margin: 0;
+    color: inherit;
+    font-size: 1rem;
+}
+
+.st-key-welcome p.notice {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+}
+
+/* ---------- 대화 화면 머리 ---------- */
+
+.st-key-header {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.st-key-header h1 {
+    margin: 0;
+    padding: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.st-key-header [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+}
+
+.st-key-header [data-testid="stColumn"] {
+    min-width: 0;
+}
+
+.st-key-header [data-testid="stColumn"]:last-child {
+    flex: 0 0 5.5rem;
+}
+
+/* ---------- 메시지 ---------- */
+
+[data-testid="stChatMessageAvatarUser"],
+[data-testid="stChatMessageAvatarAssistant"] {
+    display: none;
+}
+
+[data-testid="stChatMessage"] {
+    padding: 0;
+    background: transparent;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    width: fit-content;
+    max-width: 85%;
+    margin: 1rem 0 0 auto;
+    padding: 0.625rem 1rem;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--blue);
+}
+
+[data-testid="stChatMessage"] [data-testid="stText"],
+[data-testid="stChatMessage"] [data-testid="stText"] * {
+    color: #ffffff;
+    font-size: 1rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] :is(p, li) {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+}
+
+/* ---------- 검색 과정 ---------- */
+
+[data-testid="stChatMessage"] [data-testid="stExpander"] details {
+    border: 0;
+    background: transparent;
+}
+
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary {
+    width: fit-content;
+    padding: 0.25rem 0;
+    color: var(--ink-soft);
+}
+
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary p {
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+[data-testid="stExpanderDetails"] {
+    padding: 0.5rem 0 0.5rem 1rem;
+    border-left: 2px solid var(--line);
+}
+
+[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
+    gap: 0.75rem;
+}
+
+.trace {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+}
+
+.trace-step {
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.trace strong {
+    font-weight: 600;
+}
+
+.trace p {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+/* ---------- 근거 조문 ---------- */
+
+.evidence {
+    margin: 0.75rem 0 1rem;
+}
+
+.evidence h2 {
+    margin: 0;
+    padding: 0 0 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.evidence details {
+    border-top: 1px solid var(--line);
+}
+
+.evidence details:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+.evidence summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.625rem;
+    padding: 0.75rem 1.75rem 0.75rem 0.25rem;
+    position: relative;
+    cursor: pointer;
+    list-style: none;
+}
+
+.evidence summary::-webkit-details-marker {
+    display: none;
+}
+
+.evidence summary::after {
+    content: "+";
+    position: absolute;
+    top: 0.625rem;
+    right: 0.375rem;
+    color: var(--ink-faint);
+    font-size: 1.125rem;
+}
+
+.evidence details[open] summary::after {
+    content: "−";
+}
+
+.evidence summary:hover {
+    background: var(--blue-tint);
+}
+
+.evidence .article {
+    color: var(--blue);
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+
+.evidence .source {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+}
+
+.evidence .provision {
+    margin: 0 0 1rem 0.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--blue);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+.evidence .amendment {
+    color: var(--ink-faint);
+    font-size: 0.75rem;
+}
+
+/* ---------- 입력창 ---------- */
+
+[data-testid="stChatInput"] textarea {
+    font-size: 1rem;
+}

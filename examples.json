@@ -1,0 +1,4481 @@
+{
+ "fingerprint": "549e66c868592b6f50742caa3efa14f28e561fba596b2e059c2c94084526312b",
+ "examples": [
+  {
+   "point": "일상 표현을 학칙 용어로 바꿔 찾기",
+   "turns": [
+    {
+     "question": "학교 쉬고 싶은데 최대 얼마나 쉴 수 있어?",
+     "events": [
+      {
+       "wait": 3.191,
+       "type": "trace",
+       "content": {
+        "step": "query",
+        "question": "학교 쉬고 싶은데 최대 얼마나 쉴 수 있어?",
+        "keywords": [
+         "휴학",
+         "휴학기간",
+         "휴학 허가"
+        ]
+       }
+      },
+      {
+       "wait": 0.66,
+       "type": "trace",
+       "content": {
+        "step": "search",
+        "methods": {
+         "dense": [
+          {
+           "article": "제20조(학업성적 평가방법)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제12조(일반휴학)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제8조(학기당 수강학점)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제24조(휴학)",
+           "source": "한양대학교 학칙"
+          },
+          {
+           "article": "제2조(자격 및 절차)",
+           "source": "학사학위 취득 유예제도 시행세칙"
+          }
+         ],
+         "bm25": [
+          {
+           "article": "제50조(포상)",
+           "source": "한양대학교 학칙"
+          },
+          {
+           "article": "제25조(휴학기간)",
+           "source": "한양대학교 학칙"
+          },
+          {
+           "article": "제3조(교과이수기준)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제13조(입대휴학)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제8조(논문심사)",
+           "source": "졸업논문제 시행세칙"
+          },
+          {
+           "article": "제12조(일반휴학)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          }
+         ],
+         "rule": []
+        }
+       }
+      },
+      {
+       "wait": 3.168,
+       "type": "trace",
+       "content": {
+        "step": "rerank",
+        "docs": [
+         {
+          "article": "제12조(일반휴학)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 1,
+          "score": 0.9349817037582397,
+          "selected": true
+         },
+         {
+          "article": "제25조(휴학기간)",
+          "source": "한양대학교 학칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 4,
+          "score": 0.8495350480079651,
+          "selected": true
+         },
+         {
+          "article": "제24조(휴학)",
+          "source": "한양대학교 학칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 7,
+          "score": 0.650359034538269,
+          "selected": true
+         },
+         {
+          "article": "제13조(입대휴학)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "bm25"
+          ],
+          "before": 8,
+          "score": 0.4018411934375763,
+          "selected": false
+         },
+         {
+          "article": "제2조(자격 및 절차)",
+          "source": "학사학위 취득 유예제도 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 9,
+          "score": 0.024515874683856964,
+          "selected": false
+         },
+         {
+          "article": "제3조(교과이수기준)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "bm25"
+          ],
+          "before": 6,
+          "score": 0.023211617022752762,
+          "selected": false
+         },
+         {
+          "article": "제20조(학업성적 평가방법)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "dense"
+          ],
+          "before": 2,
+          "score": 0.005324873607605696,
+          "selected": false
+         },
+         {
+          "article": "제8조(학기당 수강학점)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "dense"
+          ],
+          "before": 5,
+          "score": 0.003940146416425705,
+          "selected": false
+         },
+         {
+          "article": "제50조(포상)",
+          "source": "한양대학교 학칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 3,
+          "score": 0.0002774772292468697,
+          "selected": false
+         },
+         {
+          "article": "제8조(논문심사)",
+          "source": "졸업논문제 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 10,
+          "score": 6.735783972544596e-05,
+          "selected": false
+         }
+        ]
+       }
+      },
+      {
+       "wait": 0.635,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "양"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "대학교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 학"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "25"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "조"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 따르면"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 재"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.029,
+       "type": "answer",
+       "content": " 중"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 전체"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 휴"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": " 기간"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " **"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "3"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": "년"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "을"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 초"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.028,
+       "type": "answer",
+       "content": "할"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 수"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": " 없"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "고"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "1"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "회"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": " 휴"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "1"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "년"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "내"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "**"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "입니다"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 다"
+      },
+      {
+       "wait": 0.033,
+       "type": "answer",
+       "content": "만"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.035,
+       "type": "answer",
+       "content": " 별"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": "도로"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " 예"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "외"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "가"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 정"
+      },
+      {
+       "wait": 0.034,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "진"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 휴"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.019,
+       "type": "answer",
+       "content": " 기준"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 다"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "를"
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": " 수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 있습니다"
+      },
+      {
+       "wait": 0.022,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.032,
+       "type": "docs",
+       "content": [
+        {
+         "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+         "article_label": "제12조(일반휴학)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 부득이한 사유로 일반휴학하고자 하는 경우에는 지정기간 내에 신청하고 총장의 허가를 받아야 하며, 학생이 질병으로 휴학을 신청하고자 하는 경우에는 휴학원서(본교 소정양식)와 4주 이상의 진단서(종합병원 발행)를 제출하여야 한다. 다만, 다음 각 호의 경우 총장이 휴학 또는 휴학 연장을 허가할 수 있고, 휴학 기간에 산입하지 아니한다.\n1. 5급공채시험, 입법고시, 공인회계사시험, 변리사시험, 세무사시험, 감정평가사시험 등의 1차 시험에 합격하고, 2차 시험준비를 하거나 또는 이러한 시험에 최종합격하여 연수교육을 목적으로 휴학하고자 하는 경우에는 1회 1년 이내의 휴학 기간 연장을 허용할 수 있다.\n2. 1호에도 불구하고 사법시험 및 군법무관시험에 최종합격하여 연수원에 재직하는 동안 휴학 연장하고자 하는 경우에는 휴학 기간 연장을 허용할 수 있다.\n3. 임신 또는 출산의 사유로 휴학하고자 하는 여학생의 경우와 만 12세 이하 또는 초등 6학년 이하(자녀의 신체‧정신상의 장애로 장기 요양이 필요한 경우에는 16세 이하 또는 고등학교 1학년 이하의 자녀를 포함한다)의 자녀를 양육하기 위한 휴학에 대하여 자녀 1명당 1년 이내의 휴학을 허용할 수 있다.\n4. 창업을 사유로 휴학하고자 하는 경우에는 3년 이내의 휴학을 허용할 수 있다. 다만, 3년을 초과하여 연장하고자 하는 경우 별도의 심의를 거쳐 1년 단위로 연장할 수 있다. 창업휴학과 관련된 세부사항은 따로 정한다.\n5. 서울캠퍼스 학생으로서 장기인턴십으로 휴학하고자 하는 경우에는 1년 이내의 휴학을 허용할 수 있다.\n6. 지도교수가 인정하는 특별한 사유가 있고 평점평균 2.0 이상으로 졸업학점의 1/2 이상을 이수한 학생의 경우에는 휴학 또는 휴학 기간 연장을 허용할 수 있다. 다만, 지도교수가 지정되지 않거나 부득이한 사정이 있을 경우 주전공 학부(과), 전공 또는 학생이 입학한 자율전공학부의 전임교원이 대신할 수 있다.\n② 제1항 각 호의 경우에 대하여 휴학을 신청하고자 하는 자는 정해진 방법에 따라 신청하여야 한다.\n③ 휴학 만료자의 휴학 연장은 총장의 결정에 따라 잔여기간 내에서 처리할 수 있다.\n④ 제1항에도 불구하고 공과대학 반도체공학과 학생은 재학 중 질병이나 입대 및 반도체공학과 운영위원회에서 허가한 휴학 사유를 제외하고는 휴학할 수 없고, 첨단융합대학 국방지능정보융합공학부 국방전략기술공학과 학생은 재학 중 질병이나 심신장애, 생계유지가 곤란하다고 인정되는 경우, 국외유학, 국외연수 또는 외국대학의 교환학생으로 선발된 경우를 제외하고는 휴학할 수 없으며, 공학대학 스마트융합공학부(스마트컨스트럭션융합전공 제외) 학생은 재학 중 질병이나 입대, 입대 후 귀향조치, 임신 및 출산의 사유를 제외하고는 휴학할 수 없다. 다만, 공학대학 스마트융합공학부 스마트컨스트럭션융합전공 학생, 예체능대학 실용무용학과 학생은 ERICA 외국인 유학생 규정에 따른다. 또한 국내ㆍ외 타 대학과의 협정에 따른 교류학생에 대하여 이와 관련한 별도의 규정을 둘 수 있다."
+        },
+        {
+         "source": "한양대학교 학칙",
+         "article_label": "제25조(휴학기간)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 휴학자는 휴학기간 중 학적을 보유하나 휴학기간은 재학기간에 산입하지 아니한다.\n② 1회의 휴학기간은 1년 이내로 하며, 재학 중 전체 휴학 기간은 3년을 초과할 수 없다. 다만, 휴학기간을 예외로 인정하는 사항은 별도로 정할 수 있다.\n③ 공과대학 반도체공학과 학생의 휴학기간은 내규에 따라 별도로 정한다."
+        },
+        {
+         "source": "한양대학교 학칙",
+         "article_label": "제24조(휴학)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 부득이한 사유로 4주 이상 등교할 수 없을 때에는 정해진 방법에 따라 휴학을 신청하고 총장의 허가를 받아 휴학할 수 있다. 다만, 다음 각 호의 경우 휴학할 수 없으며 휴학이 가능한 사유와 절차에 대한 사항은 별도로 정한다.\n1. 서울캠퍼스 학생은 질병, 입대 또는 외국인 유학생의 어학기준 미충족의 사유를 제외한 입학 후 첫 번째 학기의 경우\n2. ERICA캠퍼스 학생은 질병, 입대 또는 외국인 유학생의 어학기준 미충족의 사유를 제외한 입학 후 첫 번째 학기와 두 번째 학기의 경우\n② ERICA캠퍼스 학생은 1항 제2호의 규정에도 불구하고 외국인 유학생의 경우 입학 후 두 번째 학기에 휴학이 가능하다.\n③ 건강 및 기타 중대한 사유로 인해서 수학에 부적당하다고 인정하는 자는 총장이 휴학을 명할 수 있다.\n④ 1항에도 불구하고 공과대학 반도체공학과, 공학대학 스마트융합공학부(스마트컨스트럭션융합전공 외국인 유학생 제외)와 첨단융합대학 국방지능정보융합공학부 국방전략기술공학과 학생은 재학 중 학칙 시행세칙(Ⅰ)에서 지정한 사유를 제외하고는 휴학할 수 없다.\n⑤ 국내ㆍ외 타 대학과의 협정에 따른 교류생 및 기업 등과의 계약에 의한 계약학과 학생에 대하여 이와 관련한 별도의 규정을 둘 수 있다."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "point": "비슷한 조문 중에서 정답 고르기",
+   "turns": [
+    {
+     "question": "C+ 받은 과목 다시 들으면 성적을 최고 어디까지 받을 수 있어?",
+     "events": [
+      {
+       "wait": 4.107,
+       "type": "trace",
+       "content": {
+        "step": "query",
+        "question": "C+ 받은 과목 다시 들으면 성적을 최고 어디까지 받을 수 있어?",
+        "keywords": [
+         "재수강",
+         "성적 상한",
+         "성적 등급"
+        ]
+       }
+      },
+      {
+       "wait": 0.709,
+       "type": "trace",
+       "content": {
+        "step": "search",
+        "methods": {
+         "dense": [
+          {
+           "article": "제37조(성적평가)",
+           "source": "한양대학교 학칙"
+          },
+          {
+           "article": "제20조(학업성적 평가방법)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제15조(성적평가)",
+           "source": "원격평생교육원 학점인정과정 운영에 관한 시행세칙"
+          },
+          {
+           "article": "제17조(성적평가)",
+           "source": "사회교육원 학점인정과정 운영에 관한 시행세칙"
+          },
+          {
+           "article": "제6조(재수강 및 학점포기)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제22조(성적평가)",
+           "source": "미래인재교육원 학점인정과정 운영에 관한 시행세칙"
+          }
+         ],
+         "bm25": [
+          {
+           "article": "제6조(재수강 및 학점포기)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제17조(성적평가)",
+           "source": "사회교육원 학점인정과정 운영에 관한 시행세칙"
+          },
+          {
+           "article": "제20조(학업성적 평가방법)",
+           "source": "한양대학교 학칙 시행세칙(Ⅰ)"
+          },
+          {
+           "article": "제22조(성적평가)",
+           "source": "미래인재교육원 학점인정과정 운영에 관한 시행세칙"
+          },
+          {
+           "article": "제8조(재수강)",
+           "source": "한양대학교 학칙 시행세칙(Ⅱ)"
+          },
+          {
+           "article": "제5조(학점인정 및 성적처리)",
+           "source": "대학과목 선이수제 시행세칙"
+          }
+         ],
+         "rule": []
+        }
+       }
+      },
+      {
+       "wait": 3.322,
+       "type": "trace",
+       "content": {
+        "step": "rerank",
+        "docs": [
+         {
+          "article": "제20조(학업성적 평가방법)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 1,
+          "score": 0.9620057344436646,
+          "selected": true
+         },
+         {
+          "article": "제6조(재수강 및 학점포기)",
+          "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 2,
+          "score": 0.9304028749465942,
+          "selected": true
+         },
+         {
+          "article": "제17조(성적평가)",
+          "source": "사회교육원 학점인정과정 운영에 관한 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 4,
+          "score": 0.4325169026851654,
+          "selected": true
+         },
+         {
+          "article": "제15조(성적평가)",
+          "source": "원격평생교육원 학점인정과정 운영에 관한 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 5,
+          "score": 0.4102078080177307,
+          "selected": true
+         },
+         {
+          "article": "제8조(재수강)",
+          "source": "한양대학교 학칙 시행세칙(Ⅱ)",
+          "methods": [
+           "bm25"
+          ],
+          "before": 7,
+          "score": 0.3799673914909363,
+          "selected": false
+         },
+         {
+          "article": "제22조(성적평가)",
+          "source": "미래인재교육원 학점인정과정 운영에 관한 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 6,
+          "score": 0.33247795701026917,
+          "selected": false
+         },
+         {
+          "article": "제5조(학점인정 및 성적처리)",
+          "source": "대학과목 선이수제 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 8,
+          "score": 0.3017900586128235,
+          "selected": false
+         },
+         {
+          "article": "제37조(성적평가)",
+          "source": "한양대학교 학칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 3,
+          "score": 0.297871857881546,
+          "selected": false
+         },
+         {
+          "article": "제20조(퀴즈)",
+          "source": "원격평생교육원 학점인정과정 운영에 관한 시행세칙",
+          "methods": [],
+          "before": 9,
+          "score": 0.0034088254906237125,
+          "selected": false
+         },
+         {
+          "article": "제20조(졸업 취소)",
+          "source": "사회교육원 학점인정과정 운영에 관한 시행세칙",
+          "methods": [],
+          "before": 10,
+          "score": 0.00088783836690709,
+          "selected": false
+         }
+        ]
+       }
+      },
+      {
+       "wait": 0.652,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "양"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "대학교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 학"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 시행"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "세"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "("
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "Ⅰ"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": ")"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "20"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "조"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "4"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "항"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": " 따르면"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.022,
+       "type": "answer",
+       "content": " C"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "+"
+      },
+      {
+       "wait": 0.023,
+       "type": "answer",
+       "content": " 이하"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 성"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "적으로"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 재"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": "강"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "의"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 최고"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 성"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "적"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " A"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "0"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": "입니다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 재"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.032,
+       "type": "answer",
+       "content": "강"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 성"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "적"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " C"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "+"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 이하"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "이고"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 학"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "번호"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "가"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 같"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "거나"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 동일"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "·"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "대"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "치"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "으로"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 지정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "된"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 경우"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 허"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "용"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "됩니다"
+      },
+      {
+       "wait": 0.027,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.069,
+       "type": "docs",
+       "content": [
+        {
+         "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+         "article_label": "제20조(학업성적 평가방법)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 학업성적의 평가는 상대평가를 원칙으로 하되 절대평가와 환산평가 및 Pass/Fail로 평가할 수 있다.\n② 환산평가 방법은 다음과 같다.\n교과목 담당 교수는 학생이 취득한 실점수로서 학점인정 최소 점수를 정하고 Y = AX + B의 식으로 점수를 환산하여 학생 개인별 최종 평가점수를 학업성적에 적용한다. 여기서 Y = 환산점수, X = 취득한 실점수이고 A와 B는 다음 식에 따라 계산한다.\nA = (최고 점수-최저 인정 점수) / (최고 실점수-학점인정 최저 실점수)\nB = 최고 점수 – A ✕ 최고 실점수\n(예) 학점인정\n최저 점수(X-LIM) 40점을 60점으로, 최고 점수 (X-PAS) 80점을 100점으로, 학생취득 실점수가 50점일 경우\nA = (100-60) / (80-40)\nB = 100 - 1 × 80 = 20\n∴ Y = 1 × 50 + 20 =70\n③ 상대평가는 등급별 배정인원을 정하고, 위 제2항의 환산평가 방법에서 최고 점수와 최저 인정 점수를 각 등급별 최고 점수와 최저 인정 점수를 적용하여 평가한다. 등급별 배정인원은 수업유형 및 수강인원 등을 고려하여 따로 정한다.\n④ 이미 이수한 교과목과 학수번호가 같거나 그 동일 교과목 또는 대치 교과목을 재수강한 경우 성적 부여의 최고 등급은 A0 이하로 한다.\n⑤ 학생은 수강하고 있는 타 학과의 전공 교과목 중 등급이 부여되는 절대평가, 상대평가, 환산평가 교과목에 대해 중간고사 이후 최종 성적 입력 기간 전에 정해진 방법에 따라 서울캠퍼스 학생은 재학 중 최대 12학점까지, ERICA캠퍼스 학생은 재학 중 최대 9학점까지 S/U(Satisfactory/Unsatisfactory) 평가를 신청할 수 있으며 S/U평가에 관한 세부사항은 별도의 내규로 정한다. 다만, 한양YK인터칼리지 대학 학생은 전공 교과목에 대해서도 신청할 수 있다.\n⑥ 교과목에 대해 교육과정 운영상 필요한 경우 교육과정위원회에서 I(Incomplete) 등급 부여를 허가할 수 있으며 해당 교과목 수강생이 교과목 이수 조건의 일부를 충족하지 못하였을 경우 부여된 성적의 적용을 유보하기 위해 I등급을 부여할 수 있다. 이에 관한 세부사항은 따로 정한다."
+        },
+        {
+         "source": "한양대학교 학칙 시행세칙(Ⅰ)",
+         "article_label": "제6조(재수강 및 학점포기)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 재수강신청은 과거에 취득하지 못한 필수 교과목부터 재수강을 신청하는 것을 원칙으로 한다.\n② 재수강신청은 그 성적이 C+ 이하(F포함)이고 학수번호가 같거나 동일 교과목 또는 대치 교과목으로 지정된 경우에 한하여 허용된다. 다만, 교과목당 재수강이 2회까지만 허용되나, 필수 교과목과 서울캠퍼스의 미이수(F등급) 교과목은 이수할 때까지 재수강 횟수의 제한을 받지 않는다.\n③ 제2항에 따라 상위급 성적을 취득한 경우에는 이미 취득한 성적을 취소한다.\n④ 교과목 폐지, 신설 등 교육과정의 유연한 운영을 위해 학생의 취득학점의 포기를 허용할 수 있으며 허용학점, 대상 교과목 등 관련된 세부사항은 따로 정한다."
+        },
+        {
+         "source": "사회교육원 학점인정과정 운영에 관한 시행세칙",
+         "article_label": "제17조(성적평가)",
+         "date": "개정일: 2026-09-14",
+         "content": "① 학업성적은 원칙적으로 상대평가를 한다. 다만, 각 호의 어느 하나에 해당하는 경우 학업성적을 절대평가로 실시할 수 있다.\n1. 수강인원이 10명 미만인 경우\n2. 실습비중이 50%를 초과하는 경우\n3. 그 밖의 원장이 필요하다고 인정한 경우\n② 상대평가의 등급별 성적 분포 비율은 다음과 같다.\n등급 | A등급 | B등급 | C등급 이하 | 합계\n비율 | 30% | 40% | 30% | 100%\n③ 상대평가 취득점수에 대한 환산 공식은 다음과 같다.\n본인 최종 점수 = Round(MaxG - ((FirstG - 본인 취득점수) * ((MaxG - MinG)/(FirstG - LastG))))\n* Round: 반올림\n* MaxG: 등급별 만점\n* MinG: 등급별 최하 점수\n* FirstG: 등급별 인원의 최고 취득점수\n* LastG: 등급별 인원의 최하 취득점수\n④ 원점수의 합이 60점 미만인 경우 또는 출석률이 80% 미만일 경우 해당 과목의 성적은 \"F\"로 처리한다.\n⑤ 학업성적의 등급과 평점은 다음과 같은 기준으로 한다.\n등 급 | 점 수 | 평 점\nA+ | 95~100 | 4.5\nA0 | 90~94 | 4.0\nB+ | 85~89 | 3.5\nB0 | 80~84 | 3.0\nC+ | 75~79 | 2.5\nC0 | 70~74 | 2.0\nD+ | 65~69 | 1.5\nD0 | 60~64 | 1.0\nF | 0~59 | 0\n⑥ 필요 시 환산평가를 할 수 있으며, 방법은 「한양대학교 학칙 시행세칙(Ⅰ)」 제20조에 따른다.\n⑦ 성적 열람 및 이의신청\n1. 학습자는 정해진 기간 내에 성적을 열람할 수 있으며, 성적에 이의가 있을 때에는 이의신청 기간 내에 담당 교·강사에게 정정을 신청할 수 있다.\n2. 학습자의 성적 열람 기간 및 정정 기간은 학습과정별 종강일로부터 14일 이내로 한다.\n3. 담당 교·강사는 정당한 이의신청에 대하여 열람 기간 및 정정 기간 내에 성적을 정정 입력하여야 한다.\n⑧ 성적 정정\n1. 성적은 열람 및 정정 기간 종료 시 확정하여야 한다.\n2. 교·강사는 학습과정별 성적 확정 후 7일 이내 성적 기록표 및 성적 근거자료를 원장에게 제출하여야 하며, 학습자는 학사정보시스템을 통하여 확정된 성적을 조회할 수 있다.\n3. 성적 확정 후 성적 정정은 불가능하며 부득이한 사유에 따라 교·강사가 변경을 희망할 경우 원장의 허가를 받아야 한다."
+        },
+        {
+         "source": "원격평생교육원 학점인정과정 운영에 관한 시행세칙",
+         "article_label": "제15조(성적평가)",
+         "date": "개정일: 2026-09-14",
+         "content": "① 성적평가 요소는 전산시스템(LMS)를 통해 관리하며, 평가근거는 시스템에 저장한다.\n1. 성적평가에 관한 중요한 사항은 교과목 공지사항에 게재한다.\n2. 교과목별 성적은 운영교수가 수업목표에 따라 5종 이상(중간/기말고사, 과제, 출석, 수시\n시험, 토론, 참여도 등)을 종합하여 평가한다.\n3. 평가의 기본 원칙은 원격평가이며, 상대평가 원칙에 따른다.\n② 학업성적은 원칙적으로 상대평가를 한다. 다만, 다음 각 호의 어느 하나에 해당하는 경우 학업성적을 절대평가로 실시할 수 있다.\n1. 수강인원이 10명 미만인 경우\n2. 실습비중이 50%를 초과하는 학습과정의 경우\n3. 기타 원장이 필요하다고 인정한 경우\n③ 상대평가의 등급별 성적 분포 비율은 다음과 같다.\n등급 | A등급 | B등급 | C등급 이하 | 합계\n비율 | 30% 이내 | 40% 이내 | 30% 이내 | 100%\n④ 상대평가 취득점수에 대한 환산 공식은 한양대학교 학칙 및 규정을 준용한다.\n⑤ 원점수의 합이 40점 미만인 경우 또는 출석률이 80% 미만일 경우 해당 과목의 성적은 \"F\"로 처리한다.\n⑥ 학업성적의 등급과 평점은 다음과 같은 기준으로 한다.\n등 급 | 점 수 | 평 점\nA+ | 95∼100 | 4.5\nA0 | 90∼ 94 | 4.0\nB+ | 85∼ 89 | 3.5\nB0 | 80∼ 84 | 3.0\nC+ | 75∼ 79 | 2.5\nC0 | 70∼ 74 | 2.0\nD+ | 65∼ 69 | 1.5\nD0 | 60∼ 64 | 1.0\nF | 0∼ 59 | 0\n⑦ 동점자 처리 기준\n1. 우선순위를 기준으로 해당 항목 점수가 높은 동점자부터 배치함\n2. 6단계까지 적용한 이후에도 동점자의 순위가 동일할 경우, 동점자 모두 동일 순위로 처리함\n3. 동점자 동일 순위 처리로 인하여 등급별 비율이 초과될 경우, 해당 동점자 전원의 등급을 하향 조정함\n1순위 | ‣ | 2순위 | ‣ | 3순위 | ‣ | 4순위 | ‣ | 5순위 | ‣ | 6순위\n출석 | ‣ | 정기 시험 (중간+기말) | ‣ | 퀴즈 | ‣ | 과제 | ‣ | 참여도 | ‣ | 생년월일 (연장자)\n⑧ 필요 시 환산평가를 할 수 있으며, 방법은 「한양대학교 학칙 시행세칙(Ⅰ)」 제20조에 따른다.\n⑨ 성적 열람 및 이의신청\n1. 학습자는 정해진 기간 내에 성적을 열람할 수 있으며, 성적에 이의가 있을 때에는 이의신청 기간 내에 담당 교·강사에게 정정을 신청할 수 있다.\n2. 학습자의 성적 열람 기간 및 정정기간은 학습과정별 종강일로부터 14일 이내로 한다.\n3. 담당 교·강사는 정당한 이의신청에 대하여 열람기간 및 정정기간 내에 성적을 정정 입력하여야 한다.\n⑩ 성적 정정\n1. 성적은 열람 및 정정기간 종료 시 확정하여야 한다.\n2. 교·강사는 학습과정별 성적 확정 후 7일 이내 성적기록표 및 성적 근거자료를 원장에게 제출하여야 하며, 학습자는 학사정보시스템을 통하여 확정된 성적을 조회할 수 있다.\n3. 성적 확정 후 성적 정정은 불가능하며 부득이한 사유에 따라 교·강사가 변경을 희망할 경우 원장의 허가를 받아야 한다.\n⑪ 성적보고\n1. 성적이 확정된 이후 7일 이내 성적 및 출석률 등을 국가평생교육진흥원 학점은행제 종합시스템에 입력하여야 한다.\n2. 성적자료(성적 및 출석률 등)에 이상이 있을 경우 국가평생교육진흥원으로 해당 제출서류 및 증빙자료를 첨부하여 제출 승인을 받아야 한다."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "point": "이전 대화를 이어서 이해하기",
+   "turns": [
+    {
+     "question": "다중전공은 몇 학점 들어야 해?",
+     "events": [
+      {
+       "wait": 4.919,
+       "type": "trace",
+       "content": {
+        "step": "query",
+        "question": "다중전공은 몇 학점 들어야 해?",
+        "keywords": [
+         "다중전공",
+         "이수학점",
+         "이수기준"
+        ]
+       }
+      },
+      {
+       "wait": 1.998,
+       "type": "trace",
+       "content": {
+        "step": "search",
+        "methods": {
+         "dense": [
+          {
+           "article": "제6조(학점 이수)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제6조(학점이수)",
+           "source": "졸업전공선택제 시행세칙"
+          },
+          {
+           "article": "제6조(학점이수)",
+           "source": "복수전공 시행세칙"
+          }
+         ],
+         "bm25": [
+          {
+           "article": "제2조(정의)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제6조(학점 이수)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제8조(전공 변경)",
+           "source": "졸업전공선택제 시행세칙"
+          },
+          {
+           "article": "제5조(다중전공의 신청 및 결정)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제6조(교육과정 이수)",
+           "source": "서울캠퍼스 프로그램 교육과정 운영 시행세칙"
+          }
+         ],
+         "rule": [
+          {
+           "article": "제6조(학점 이수)",
+           "source": "다중전공 시행세칙"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "wait": 2.537,
+       "type": "trace",
+       "content": {
+        "step": "rerank",
+        "docs": [
+         {
+          "article": "제6조(학점 이수)",
+          "source": "다중전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25",
+           "rule"
+          ],
+          "before": 1,
+          "score": 0.99918133020401,
+          "selected": true
+         },
+         {
+          "article": "제6조(학점이수)",
+          "source": "졸업전공선택제 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 4,
+          "score": 0.977696418762207,
+          "selected": false
+         },
+         {
+          "article": "제6조(학점이수)",
+          "source": "복수전공 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 6,
+          "score": 0.9750972986221313,
+          "selected": false
+         },
+         {
+          "article": "제5조(다중전공의 신청 및 결정)",
+          "source": "다중전공 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 5,
+          "score": 0.9090681076049805,
+          "selected": false
+         },
+         {
+          "article": "제6조(교육과정 이수)",
+          "source": "서울캠퍼스 프로그램 교육과정 운영 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 7,
+          "score": 0.8413514494895935,
+          "selected": false
+         },
+         {
+          "article": "제2조(정의)",
+          "source": "다중전공 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 2,
+          "score": 0.7439013719558716,
+          "selected": false
+         },
+         {
+          "article": "제8조(전공 변경)",
+          "source": "졸업전공선택제 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 3,
+          "score": 0.10086227208375931,
+          "selected": false
+         }
+        ]
+       }
+      },
+      {
+       "wait": 1.144,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "중"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " 시행"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "세"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "6"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "조"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 따르면"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 학"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 캠"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "와"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 유형"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": " 따라"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 다"
+      },
+      {
+       "wait": 0.119,
+       "type": "answer",
+       "content": "릅니다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 일반"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "중"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "·"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "융"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "합"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": "다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "중"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.122,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "36"
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "("
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "200"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "~"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "300"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.078,
+       "type": "answer",
+       "content": "21"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "400"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "6"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "),"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " ER"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "ICA"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "중"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "·"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "융"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "합"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "핵"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "심"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "18"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점을"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "36"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": " 합니다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".\n\n"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "건"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "축"
+      },
+      {
+       "wait": 0.03,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 등"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 일부"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": " 별"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "도"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": " 기준"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "이"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 있으며"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.029,
+       "type": "answer",
+       "content": " 연"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "계"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "중"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": "36"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " ER"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "ICA"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 교"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "42"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.03,
+       "type": "answer",
+       "content": "입니다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.009,
+       "type": "docs",
+       "content": [
+        {
+         "source": "다중전공 시행세칙",
+         "article_label": "제6조(학점 이수)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 주전공의 졸업학점은 반드시 이수하여야 한다.\n② 서울캠퍼스에서 일반다중전공 및 융합다중전공을 이수하는 자는 해당 전공, 학과, 학부에서 지정한 200~300단위 과목 21학점, 400단위 과목 6학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공과대학 건축학부의 경우 100~300단위 과목 60학점, 400단위 과목 18학점을 포함하여 전공 교과목 100학점 이상을 취득하여야 하며 건축학인증을 위한 필수 선수강 교과목들은 모두 이수(혹은 대체인정)하여야 한다. 주전공의 졸업학점과 다중전공의 졸업학점이 다른 경우 졸업학점이 많은 전공, 학과, 학부의 졸업학점을 이수하여야 한다.\n③ ERICA캠퍼스에서 다중전공 및 융합전공을 이수하는 자는 해당 전공, 학과, 학부에서 지정한 전공핵심 교과목 18학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공학대학 건축학전공의 경우 전공핵심 90학점을 포함하여 전공 교과목 108학점 이상, 공학대학 지능형로봇학과의 경우 전공 교과목 36학점 이상(세부사항은 학과 내규로 정함), 소프트웨어융합대학(융합보안학과 제외)의 경우 전공핵심 24학점을 포함하여 전공 교과목 39학점 이상, 소프트웨어융합대학 융합보안학과의 경우 전공 교과목 36학점 이상(세부사항은 학과 내규로 정함), 경상대학 경영학부 및 보험계리학과의 경우 전공핵심 21학점을 포함하여 전공 교과목 39학점 이상, LIONS칼리지 학생설계전공학부의 경우 전공핵심 21학점을 포함하여 전공 교과목 42학점 이상을 이수하여야 하며, 제1전공의 졸업학점과 다중전공의 졸업학점이 다른 경우 졸업학점이 많은 전공, 학과, 학부의 졸업학점을 이수하여야 한다.\n④ 다중전공을 중도에 포기할 경우 정해진 방법에 따라 다중전공 포기를 신청하여야 하고, 다중전공 중도 포기자의 이수학점이 부전공 자격요건을 충족할 경우 부전공 자격을 인정할 수 있으며 이 경우 부전공을 자격 인정 시점에 신규 신청한 것으로 본다.\n⑤ 연계다중전공을 이수하는 자는 연계다중전공 교육과정에서 지정된 설강학과별 이수기준을 충족하고, 서울캠퍼스는 36학점 이상, ERICA캠퍼스는 전공 교과목 42학점 이상을 이수하여야 한다.\n⑥ 삭제\n⑦ 다중전공 이수 시 주전공에서 이수한 과목이 동일 교과목일 경우 ERICA캠퍼스는 최대 9학점, 서울캠퍼스는 최대 15학점까지 인정할 수 있으나, 서울캠퍼스는 주전공과 다중전공에서 모두 전공기초로 인정된 과목은 다중전공 전공 학점에서 제외한다. 다만, 연계다중전공은 중복 제한 없이 인정한다.\n⑧ 편입생의 경우 편입 당시 인정받은 학점은 졸업학점에만 가산되고, 다중전공의 전공 이수학점으로는 인정되지 않는다.\n⑨ 삭제\n⑩ 삭제\n⑪ 프로그램 다중전공을 이수하는 자는 해당 프로그램이 속한 학부(과) 전공에서 총 36학점 이상을 이수하여야 하며, 이 중 프로그램 교육과정에서 지정된 전공 교과목을 400단위 과목 6학점을 포함하여 30학점 이상 이수하여야 한다."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "question": "그럼 부전공은?",
+     "events": [
+      {
+       "wait": 3.642,
+       "type": "trace",
+       "content": {
+        "step": "query",
+        "question": "부전공은 몇 학점 이수해야 해?",
+        "keywords": [
+         "부전공",
+         "이수학점",
+         "이수요건"
+        ]
+       }
+      },
+      {
+       "wait": 0.656,
+       "type": "trace",
+       "content": {
+        "step": "search",
+        "methods": {
+         "dense": [
+          {
+           "article": "제6조(학점이수)",
+           "source": "복수전공 시행세칙"
+          },
+          {
+           "article": "제6조(학점 이수)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제4조(이수학점)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제6조(학점이수)",
+           "source": "졸업전공선택제 시행세칙"
+          }
+         ],
+         "bm25": [
+          {
+           "article": "제6조(인증기준)",
+           "source": "레드라이언 프로그램 인증제 시행세칙"
+          },
+          {
+           "article": "제6조(학점 이수)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제5조(신청 및 취소)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제4조(이수학점)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제2조(적용대상)",
+           "source": "HY-Reader 인증제 시행세칙"
+          },
+          {
+           "article": "제5조(유급)",
+           "source": "한양대학교 학칙 시행세칙(Ⅱ)"
+          }
+         ],
+         "rule": [
+          {
+           "article": "제4조(이수학점)",
+           "source": "부전공 시행세칙"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "wait": 2.751,
+       "type": "trace",
+       "content": {
+        "step": "rerank",
+        "docs": [
+         {
+          "article": "제4조(이수학점)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25",
+           "rule"
+          ],
+          "before": 1,
+          "score": 0.9994575381278992,
+          "selected": true
+         },
+         {
+          "article": "제6조(학점 이수)",
+          "source": "다중전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 4,
+          "score": 0.9908996820449829,
+          "selected": true
+         },
+         {
+          "article": "제6조(학점이수)",
+          "source": "복수전공 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 2,
+          "score": 0.9752935171127319,
+          "selected": true
+         },
+         {
+          "article": "제6조(학점이수)",
+          "source": "졸업전공선택제 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 7,
+          "score": 0.8871986865997314,
+          "selected": false
+         },
+         {
+          "article": "제5조(신청 및 취소)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 5,
+          "score": 0.2665422856807709,
+          "selected": false
+         },
+         {
+          "article": "제6조(인증기준)",
+          "source": "레드라이언 프로그램 인증제 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 3,
+          "score": 0.05684104561805725,
+          "selected": false
+         },
+         {
+          "article": "제5조(유급)",
+          "source": "한양대학교 학칙 시행세칙(Ⅱ)",
+          "methods": [
+           "bm25"
+          ],
+          "before": 8,
+          "score": 0.004022242967039347,
+          "selected": false
+         },
+         {
+          "article": "제2조(적용대상)",
+          "source": "HY-Reader 인증제 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 6,
+          "score": 0.0007709218189120293,
+          "selected": false
+         }
+        ]
+       }
+      },
+      {
+       "wait": 1.081,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.027,
+       "type": "answer",
+       "content": "부"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 시행"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": "세"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "4"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "조"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 따르면"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": "200"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "~"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "400"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": "12"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "점을"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "21"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 합니다"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 공"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "대"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 건"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "축"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "부"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "200"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "~"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "400"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "33"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점을"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "51"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "이며"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 프로그램"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " 교육"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "자는"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": " 단"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 구"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "분"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": " 없이"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "24"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.024,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "입니다"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.026,
+       "type": "answer",
+       "content": " ER"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "ICA"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": " 별"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "표"
+      },
+      {
+       "wait": 0.031,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "1"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 지정"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "을"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 취"
+      },
+      {
+       "wait": 0.049,
+       "type": "answer",
+       "content": "득"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 하"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "므로"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 기준"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " ["
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "양"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "대학교"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 규"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "집"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "]("
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "https"
+      },
+      {
+       "wait": 0.018,
+       "type": "answer",
+       "content": "://"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "portal"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".h"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "anyang"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": ".ac"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".kr"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "/"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "hu"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "as"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "/"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "iy"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "cy"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "/r"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "ule"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "Book"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".do"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": ")"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 확인"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "할"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": " 수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 있습니다"
+      },
+      {
+       "wait": 0.021,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.033,
+       "type": "docs",
+       "content": [
+        {
+         "source": "부전공 시행세칙",
+         "article_label": "제4조(이수학점)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 부전공을 이수하는 자는 부전공으로 지정된 전공 교과목 중에서 서울캠퍼스의 경우 200~400단위 과목 12학점을 포함하여 21학점 이상, 공과대학 건축학부의 경우에는 200~400단위 과목 33학점을 포함해서 51학점 이상으로 하며 프로그램 교육과정을 이수하는 학생은 단위 구분 없이 24학점 이상을 취득하여야 한다. 다만, ERICA캠퍼스의 경우 별표 1의 지정된 이수학점 이상을 취득하여야 한다.\n② 삭제\n③ 삭제\n④ 부전공 교과목이 주전공 교과목과 중복되는 경우에는 ERICA캠퍼스는 최대 6학점, 서울캠퍼스는 최대 9학점까지 인정할 수 있으나, 서울캠퍼스는 주전공과 부전공에서 모두 전공기초인 과목은 부전공 전공학점에서 제외한다."
+        },
+        {
+         "source": "다중전공 시행세칙",
+         "article_label": "제6조(학점 이수)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 주전공의 졸업학점은 반드시 이수하여야 한다.\n② 서울캠퍼스에서 일반다중전공 및 융합다중전공을 이수하는 자는 해당 전공, 학과, 학부에서 지정한 200~300단위 과목 21학점, 400단위 과목 6학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공과대학 건축학부의 경우 100~300단위 과목 60학점, 400단위 과목 18학점을 포함하여 전공 교과목 100학점 이상을 취득하여야 하며 건축학인증을 위한 필수 선수강 교과목들은 모두 이수(혹은 대체인정)하여야 한다. 주전공의 졸업학점과 다중전공의 졸업학점이 다른 경우 졸업학점이 많은 전공, 학과, 학부의 졸업학점을 이수하여야 한다.\n③ ERICA캠퍼스에서 다중전공 및 융합전공을 이수하는 자는 해당 전공, 학과, 학부에서 지정한 전공핵심 교과목 18학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공학대학 건축학전공의 경우 전공핵심 90학점을 포함하여 전공 교과목 108학점 이상, 공학대학 지능형로봇학과의 경우 전공 교과목 36학점 이상(세부사항은 학과 내규로 정함), 소프트웨어융합대학(융합보안학과 제외)의 경우 전공핵심 24학점을 포함하여 전공 교과목 39학점 이상, 소프트웨어융합대학 융합보안학과의 경우 전공 교과목 36학점 이상(세부사항은 학과 내규로 정함), 경상대학 경영학부 및 보험계리학과의 경우 전공핵심 21학점을 포함하여 전공 교과목 39학점 이상, LIONS칼리지 학생설계전공학부의 경우 전공핵심 21학점을 포함하여 전공 교과목 42학점 이상을 이수하여야 하며, 제1전공의 졸업학점과 다중전공의 졸업학점이 다른 경우 졸업학점이 많은 전공, 학과, 학부의 졸업학점을 이수하여야 한다.\n④ 다중전공을 중도에 포기할 경우 정해진 방법에 따라 다중전공 포기를 신청하여야 하고, 다중전공 중도 포기자의 이수학점이 부전공 자격요건을 충족할 경우 부전공 자격을 인정할 수 있으며 이 경우 부전공을 자격 인정 시점에 신규 신청한 것으로 본다.\n⑤ 연계다중전공을 이수하는 자는 연계다중전공 교육과정에서 지정된 설강학과별 이수기준을 충족하고, 서울캠퍼스는 36학점 이상, ERICA캠퍼스는 전공 교과목 42학점 이상을 이수하여야 한다.\n⑥ 삭제\n⑦ 다중전공 이수 시 주전공에서 이수한 과목이 동일 교과목일 경우 ERICA캠퍼스는 최대 9학점, 서울캠퍼스는 최대 15학점까지 인정할 수 있으나, 서울캠퍼스는 주전공과 다중전공에서 모두 전공기초로 인정된 과목은 다중전공 전공 학점에서 제외한다. 다만, 연계다중전공은 중복 제한 없이 인정한다.\n⑧ 편입생의 경우 편입 당시 인정받은 학점은 졸업학점에만 가산되고, 다중전공의 전공 이수학점으로는 인정되지 않는다.\n⑨ 삭제\n⑩ 삭제\n⑪ 프로그램 다중전공을 이수하는 자는 해당 프로그램이 속한 학부(과) 전공에서 총 36학점 이상을 이수하여야 하며, 이 중 프로그램 교육과정에서 지정된 전공 교과목을 400단위 과목 6학점을 포함하여 30학점 이상 이수하여야 한다."
+        },
+        {
+         "source": "복수전공 시행세칙",
+         "article_label": "제6조(학점이수)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 서울캠퍼스에서 복수전공을 이수하는 자는 해당 학과에서 100~300단위 과목 30학점, 400단위 과목 6학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공과대학 건축학부의 경우 100~300단위 과목 60학점, 400단위 과목 18 학점을 포함하여 전공 교과목 108학점 이상을 취득하여야 한다.\n② ERICA캠퍼스에서 복수전공을 이수하는 자는 해당 학과에서 전공핵심 교과목 18학점을 포함하여 전공 교과목 36학점 이상을 취득하여야 한다. 다만, 공학대학 건축학전공의 경우 전공핵심 교과목 90학점을 포함하여 전공 교과목 108점 이상, 공학대학 지능형로봇학과의 경우 전공 교과목 36학점 이상(세부사항은 학과 내규로 정함), 소프트웨어융합대학(융합보안학과 제외)의 경우 전공핵심 교과목 24학점을 포함하여 전공 교과목 39학점 이상, 소프트웨어융합대학 융합보안학과의 경우 36학점 이상(세부사항은 학과 내규로 정함), 경상대학 경영학부 및 보험계리학과의 경우 전공핵심 교과목 21학점을 포함하여 전공 교과목 39학점 이상을 취득하여야 한다.\n③ 전 1, 2항에도 불구하고 외부 공인인증평가를 위하여 학과장은 전공의 특성을 고려하여 전공 요구학점 이외에 별도로 교과목을 지정하여 이수토록 할 수 있다.\n④ 복수전공 이수 시 주전공에서 이수한 과목이 동일 교과목으로 인정될 경우 최대 9학점까지 전공으로 인정할 수 있다.\n⑤ 부전공 학과를 복수전공 학과로 지원할 경우 부전공 자격의 효력은 상실한다."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "point": "조문 번호로 정확히 찾기",
+   "turns": [
+    {
+     "question": "부전공 시행세칙 제4조 알려줘",
+     "events": [
+      {
+       "wait": 3.932,
+       "type": "trace",
+       "content": {
+        "step": "query",
+        "question": "부전공 시행세칙 제4조 알려줘",
+        "keywords": [
+         "부전공",
+         "시행세칙",
+         "제4조"
+        ]
+       }
+      },
+      {
+       "wait": 0.686,
+       "type": "trace",
+       "content": {
+        "step": "search",
+        "methods": {
+         "dense": [
+          {
+           "article": "제7조(보칙)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제8조(보칙)",
+           "source": "다중전공 시행세칙"
+          },
+          {
+           "article": "제6조(자격 취득)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제1조(목적)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제2조(적용범위)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제5조(신청 및 취소)",
+           "source": "부전공 시행세칙"
+          }
+         ],
+         "bm25": [
+          {
+           "article": "제6조(자격 취득)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제1조(목적)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제7조(보칙)",
+           "source": "부전공 시행세칙"
+          },
+          {
+           "article": "제1조(목적)",
+           "source": "미래인문학인증 시행세칙"
+          },
+          {
+           "article": "제14조(제2전공 및 부전공)",
+           "source": "한양대학교 학칙 시행세칙(Ⅱ)"
+          },
+          {
+           "article": "제6조(학위수여 및 전공인정)",
+           "source": "미래인문학인증 시행세칙"
+          }
+         ],
+         "rule": [
+          {
+           "article": "제4조(이수학점)",
+           "source": "부전공 시행세칙"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "wait": 2.19,
+       "type": "trace",
+       "content": {
+        "step": "rerank",
+        "docs": [
+         {
+          "article": "제4조(이수학점)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "rule"
+          ],
+          "before": 1,
+          "score": 0.9961068034172058,
+          "selected": true
+         },
+         {
+          "article": "제6조(자격 취득)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 3,
+          "score": 0.9803952574729919,
+          "selected": false
+         },
+         {
+          "article": "제1조(목적)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 4,
+          "score": 0.9251757264137268,
+          "selected": false
+         },
+         {
+          "article": "제5조(신청 및 취소)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 9,
+          "score": 0.8619371056556702,
+          "selected": false
+         },
+         {
+          "article": "제2조(적용범위)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 7,
+          "score": 0.8453142046928406,
+          "selected": false
+         },
+         {
+          "article": "제7조(보칙)",
+          "source": "부전공 시행세칙",
+          "methods": [
+           "dense",
+           "bm25"
+          ],
+          "before": 2,
+          "score": 0.8411064147949219,
+          "selected": false
+         },
+         {
+          "article": "제14조(제2전공 및 부전공)",
+          "source": "한양대학교 학칙 시행세칙(Ⅱ)",
+          "methods": [
+           "bm25"
+          ],
+          "before": 8,
+          "score": 0.8106977939605713,
+          "selected": false
+         },
+         {
+          "article": "제6조(학위수여 및 전공인정)",
+          "source": "미래인문학인증 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 10,
+          "score": 0.7868114709854126,
+          "selected": false
+         },
+         {
+          "article": "제1조(목적)",
+          "source": "미래인문학인증 시행세칙",
+          "methods": [
+           "bm25"
+          ],
+          "before": 6,
+          "score": 0.7130024433135986,
+          "selected": false
+         },
+         {
+          "article": "제5조(이수조건)",
+          "source": "미래인문학인증 시행세칙",
+          "methods": [],
+          "before": 11,
+          "score": 0.37170055508613586,
+          "selected": false
+         },
+         {
+          "article": "제8조(보칙)",
+          "source": "다중전공 시행세칙",
+          "methods": [
+           "dense"
+          ],
+          "before": 5,
+          "score": 0.3418430685997009,
+          "selected": false
+         }
+        ]
+       }
+      },
+      {
+       "wait": 0.938,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "부"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 시행"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "세"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "칙"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": " 제"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "4"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "조"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에"
+      },
+      {
+       "wait": 0.025,
+       "type": "answer",
+       "content": " 따르면"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 부"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.019,
+       "type": "answer",
+       "content": " 지정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 중"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "200"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "~"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "400"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "12"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "점을"
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "21"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 하"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "며"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 공"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "대"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": " 건"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "축"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "부"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "200"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "~"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "400"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "단"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "33"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "점을"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 포함"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "해"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "51"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.031,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.03,
+       "type": "answer",
+       "content": " 프로그램"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 교육"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "정"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": "자는"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 단"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "위"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 구"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "분"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 없이"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "24"
+      },
+      {
+       "wait": 0.028,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 이상"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "을"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": " 취"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "득"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 합니다"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " ER"
+      },
+      {
+       "wait": 0.015,
+       "type": "answer",
+       "content": "ICA"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": "의"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 이"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": "수"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 별"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "표"
+      },
+      {
+       "wait": 0.045,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "1"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "하"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "므로"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": " ["
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "한"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "양"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "대학교"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": " 규"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "정"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "집"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "]("
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "https"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "://"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "portal"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".h"
+      },
+      {
+       "wait": 0.024,
+       "type": "answer",
+       "content": "anyang"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ".ac"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": ".kr"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "/"
+      },
+      {
+       "wait": 0.029,
+       "type": "answer",
+       "content": "hu"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "as"
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": "/"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "iy"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "cy"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "/r"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "ule"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "Book"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": ".do"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": ")"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 확인"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": "해야"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 합니다"
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": ".\n\n"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "주"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 부"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": " 교"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "이"
+      },
+      {
+       "wait": 0.016,
+       "type": "answer",
+       "content": " 중"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "복"
+      },
+      {
+       "wait": 0.012,
+       "type": "answer",
+       "content": "되"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "면"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 최대"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "9"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": ","
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " ER"
+      },
+      {
+       "wait": 0.021,
+       "type": "answer",
+       "content": "ICA"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.002,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.013,
+       "type": "answer",
+       "content": "는"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 최대"
+      },
+      {
+       "wait": 0.004,
+       "type": "answer",
+       "content": " "
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "6"
+      },
+      {
+       "wait": 0.029,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.008,
+       "type": "answer",
+       "content": "까지"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 인정"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": "할"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 수"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": " 있습니다"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.005,
+       "type": "answer",
+       "content": " 다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "만"
+      },
+      {
+       "wait": 0.021,
+       "type": "answer",
+       "content": " 서울"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "캠"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "퍼"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "스"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 주"
+      },
+      {
+       "wait": 0.006,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "과"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 부"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 모두"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.014,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "기"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "초"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "인"
+      },
+      {
+       "wait": 0.017,
+       "type": "answer",
+       "content": " 과"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "목"
+      },
+      {
+       "wait": 0.01,
+       "type": "answer",
+       "content": "은"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": " 부"
+      },
+      {
+       "wait": 0.045,
+       "type": "answer",
+       "content": "전"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.011,
+       "type": "answer",
+       "content": " 전"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "공"
+      },
+      {
+       "wait": 0.007,
+       "type": "answer",
+       "content": "학"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": "점"
+      },
+      {
+       "wait": 0.003,
+       "type": "answer",
+       "content": "에서"
+      },
+      {
+       "wait": 0.0,
+       "type": "answer",
+       "content": " 제외"
+      },
+      {
+       "wait": 0.02,
+       "type": "answer",
+       "content": "합니다"
+      },
+      {
+       "wait": 0.001,
+       "type": "answer",
+       "content": "."
+      },
+      {
+       "wait": 0.009,
+       "type": "answer",
+       "content": ""
+      },
+      {
+       "wait": 0.005,
+       "type": "docs",
+       "content": [
+        {
+         "source": "부전공 시행세칙",
+         "article_label": "제4조(이수학점)",
+         "date": "개정일: 2026-11-13",
+         "content": "① 부전공을 이수하는 자는 부전공으로 지정된 전공 교과목 중에서 서울캠퍼스의 경우 200~400단위 과목 12학점을 포함하여 21학점 이상, 공과대학 건축학부의 경우에는 200~400단위 과목 33학점을 포함해서 51학점 이상으로 하며 프로그램 교육과정을 이수하는 학생은 단위 구분 없이 24학점 이상을 취득하여야 한다. 다만, ERICA캠퍼스의 경우 별표 1의 지정된 이수학점 이상을 취득하여야 한다.\n② 삭제\n③ 삭제\n④ 부전공 교과목이 주전공 교과목과 중복되는 경우에는 ERICA캠퍼스는 최대 6학점, 서울캠퍼스는 최대 9학점까지 인정할 수 있으나, 서울캠퍼스는 주전공과 부전공에서 모두 전공기초인 과목은 부전공 전공학점에서 제외한다."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

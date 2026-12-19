@@ -8,11 +8,12 @@ import numpy as np
 
 from collections import defaultdict
 from itertools import zip_longest
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from openai import AuthenticationError, PermissionDeniedError, RateLimitError
+from pydantic import BaseModel, Field, SecretStr
 from dotenv import load_dotenv
 
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
@@ -56,17 +57,19 @@ BM25_K = int(
     os.getenv("BM25_K", "6")
 )
 
+# 두 검색이 찾은 조문(최대 6 + 6)을 모두 리랭커가 채점한다.
+# 여기서 줄이면 한쪽 검색만 찾은 정답이 채점도 받지 못하고 빠진다.
 RERANK_BASE_CANDIDATES = int(
     os.getenv(
         "RERANK_BASE_CANDIDATES",
-        "6",
+        "12",
     )
 )
 
 RERANK_MAX_CANDIDATES = int(
     os.getenv(
         "RERANK_MAX_CANDIDATES",
-        "8",
+        "14",
     )
 )
 
@@ -93,11 +96,6 @@ if vectors is None:
         "`python ingest.py`를 먼저 실행하세요."
     )
 
-embeddings = OpenAIEmbeddings(
-    model=EMBEDDING_MODEL
-)
-
-
 def interleave(rankings, limit):
     """질의별 순위를 번갈아 합쳐 질의마다 상위 결과가 남게 한다."""
 
@@ -111,6 +109,7 @@ def interleave(rankings, limit):
 
 
 def dense_search(
+    embeddings: OpenAIEmbeddings,
     queries: List[str],
 ):
     # OpenAI 임베딩은 정규화되어 있어 내적이 곧 코사인 유사도다.
@@ -160,7 +159,7 @@ bm25 = BM25Okapi(
 
 
 # =========================================================
-# Reranker / LLM
+# Reranker
 # =========================================================
 
 reranker = CrossEncoder(
@@ -169,12 +168,6 @@ reranker = CrossEncoder(
     # 점수를 0~1로 맞춘다. 이 모델의 기본 출력은 범위가 없는 원점수다.
     activation_fn=Sigmoid(),
 )
-
-llm = ChatOpenAI(
-    model=MODEL_NAME,
-    reasoning_effort=REASONING_EFFORT,
-)
-
 
 # =========================================================
 # Request model
@@ -186,6 +179,10 @@ class ChatRequest(BaseModel):
     history: List[Dict[str, str]] = Field(
         default_factory=list
     )
+
+    # 방문자가 입력한 OpenAI API 키. 없으면 서버의 키를 쓴다.
+    # SecretStr이라 로그에 원문이 찍히지 않는다.
+    api_key: Optional[SecretStr] = None
 
 
 # =========================================================
@@ -396,6 +393,11 @@ SOURCE_GENERIC_WORDS = {
     "시행세칙",
     "운영",
     "교육과정",
+    # 여러 규정에 두루 나오는 말이라 규정명으로 보지 않는다.
+    "서울캠퍼스",
+    "erica캠퍼스",
+    "외국인",
+    "건축학",
 }
 
 
@@ -633,6 +635,8 @@ question
 - 마지막 질문이 이전 대화에 기대고 있으면, 생략된 주제와 묻는 내용을 채워 완전한 질문으로 쓰세요.
 - 이미 완전한 질문이면 그대로 쓰세요.
 - 규정명, 조문 번호, 캠퍼스, 학과, 숫자는 바꾸거나 새로 지어내지 마세요.
+- "한양대학교", "학칙과 시행세칙에서"처럼 어느 질문에나 붙일 수 있는 말은 넣지 마세요.
+- 예: "휴학은 몇 년까지 돼?" 다음의 "그럼 입대하면?" -> 입대하면 휴학은 몇 년까지 돼?
 
 keywords
 - 일상 표현을 학칙에서 쓰는 용어로 바꿔 쓰세요.
@@ -640,19 +644,30 @@ keywords
 - 조문 번호나 답이 될 숫자는 추측해서 넣지 마세요.
 """.strip()
 
-query_writer = ChatOpenAI(
-    model=MODEL_NAME,
-    reasoning_effort=REASONING_EFFORT,
-    timeout=8,
-    max_retries=0,
-).with_structured_output(
-    SearchQuery,
-    method="json_schema",
-    strict=True,
+
+# 질문을 고쳐 쓸 때 모델이 습관처럼 붙이는 말. 특정 규정을 가리키는 것으로 오해된다.
+GENERIC_PHRASE_RE = re.compile(
+    r"한양대학교(?:에서|의)?\s*"
+    r"|학칙(?:과|\s*및)\s*시행세칙(?:에서|상|의)?\s*"
 )
 
 
+def make_query_writer(**credentials):
+    return ChatOpenAI(
+        model=MODEL_NAME,
+        reasoning_effort=REASONING_EFFORT,
+        timeout=8,
+        max_retries=0,
+        **credentials,
+    ).with_structured_output(
+        SearchQuery,
+        method="json_schema",
+        strict=True,
+    )
+
+
 async def write_search_query(
+    query_writer,
     query: str,
     history,
 ) -> SearchQuery:
@@ -666,8 +681,9 @@ async def write_search_query(
                 ("user", f"[마지막 질문]\n{query}"),
             ]
         )
-    except Exception:
-        logger.warning("query rewriting failed", exc_info=True)
+    except Exception as error:
+        # 오류 본문에는 API 키 일부가 들어갈 수 있어 종류만 남긴다.
+        logger.warning("query rewriting failed: %s", type(error).__name__)
         result = None
 
     if result is None:
@@ -675,7 +691,11 @@ async def write_search_query(
 
     return SearchQuery(
         # 이어지는 질문이 아니면 사용자의 표현을 그대로 검색한다.
-        question=(result.question.strip() or query) if history else query,
+        question=(
+            GENERIC_PHRASE_RE.sub("", result.question).strip() or query
+        )
+        if history
+        else query,
         keywords=[word.strip() for word in result.keywords if word.strip()][:5],
     )
 
@@ -784,6 +804,25 @@ def exact_article_rule_search(
         unique_docs(results),
         1.3,
     )
+
+
+def is_article_lookup(
+    query: str,
+) -> bool:
+    """"부전공 시행세칙 제4조 알려줘"처럼 조문 하나를 그대로 찾는 질문인지 본다."""
+
+    if len(ARTICLE_REF_RE.findall(query)) != 1:
+        return False
+
+    sources = detect_source_hints(query)
+    if len(sources) != 1:
+        return False
+
+    # 규정명과 조문 번호를 빼고 남은 말이 짧으면 따로 묻는 내용이 없는 것이다.
+    rest = normalize_text(ARTICLE_REF_RE.sub("", query))
+    for alias in sorted(SOURCE_ALIAS_MAP[sources[0]], key=len, reverse=True):
+        rest = rest.replace(alias, "")
+    return len(rest) <= 8
 
 
 # =========================================================
@@ -899,29 +938,24 @@ def title_rule_search(
     if not title_keywords:
         return []
 
-    matched = []
-
-    for source in sources:
-
-        for doc in DOCS_BY_SOURCE[
-            source
-        ]:
-
-            title = doc.metadata[
-                "article_title"
-            ]
-
+    matched = [
+        [
+            doc
+            for doc in DOCS_BY_SOURCE[source]
             if any(
-                keyword in title
+                keyword in doc.metadata["article_title"]
                 for keyword in title_keywords
-            ):
+            )
+        ]
+        for source in sources
+    ]
 
-                matched.append(
-                    doc
-                )
-
+    # 규정이 여럿이면 번갈아 뽑아, 한 규정이 자리를 모두 차지하지 않게 한다.
     return unique_docs(
-        matched
+        doc
+        for same_rank in zip_longest(*matched)
+        for doc in same_rank
+        if doc is not None
     )[:4]
 
 
@@ -1078,9 +1112,14 @@ def rerank_trace(
 async def generate_chat_stream(
     query: str,
     history: List[Dict[str, str]],
+    api_key: Optional[SecretStr] = None,
 ):
 
     try:
+
+        credentials = (
+            {"api_key": api_key} if api_key else {}
+        )
 
         # =================================================
         # 1. History / 멀티턴 질의 해석
@@ -1091,6 +1130,7 @@ async def generate_chat_stream(
         )
 
         search_query = await write_search_query(
+            make_query_writer(**credentials),
             query,
             history,
         )
@@ -1113,7 +1153,14 @@ async def generate_chat_stream(
             dict.fromkeys([question, expanded_query])
         )
         dense_results, bm25_results = await asyncio.gather(
-            asyncio.to_thread(dense_search, queries),
+            asyncio.to_thread(
+                dense_search,
+                OpenAIEmbeddings(
+                    model=EMBEDDING_MODEL,
+                    **credentials,
+                ),
+                queries,
+            ),
             asyncio.to_thread(bm25_search, queries),
         )
 
@@ -1256,13 +1303,7 @@ async def generate_chat_stream(
         reference_docs = (
             find_cross_reference_docs(
                 base_candidates,
-                max_extra=max(
-                    0,
-                    (
-                        RERANK_MAX_CANDIDATES
-                        - len(base_candidates)
-                    ),
-                ),
+                max_extra=2,
             )
         )
 
@@ -1342,6 +1383,13 @@ async def generate_chat_stream(
                 if index == 0 or score >= MIN_RERANK_SCORE
             ]
 
+            if article_rule_results and is_article_lookup(question):
+                final_docs = [
+                    doc
+                    for doc, _ in scored_docs
+                    if doc in article_rule_results
+                ]
+
         yield trace_event(
             "rerank",
             docs=rerank_trace(
@@ -1358,26 +1406,13 @@ async def generate_chat_stream(
 
         context_parts = []
 
-        for doc in final_docs:
-
-            source = clean_source_name(
-                doc.metadata.get(
-                    "source",
-                    "규정",
-                )
-            )
-
-            article_label = (
-                doc.metadata["article_label"]
-            )
+        # 조각이 아니라 조문 전체를 준다. 예외나 뒤쪽 항이 빠지지 않게 하기 위해서다.
+        for doc in unique_articles(final_docs):
 
             context_parts.append(
-                (
-                    f"[규정] {source}\n"
-                    f"[조문] {article_label}\n"
-                    f"[본문]\n"
-                    f"{doc.page_content}"
-                )
+                f"[규정] {clean_source_name(doc.metadata['source'])}\n"
+                f"[조문] {doc.metadata['article_label']}\n"
+                f"[본문]\n{doc.metadata['body']}"
             )
 
         if context_parts:
@@ -1402,85 +1437,24 @@ async def generate_chat_stream(
         # =================================================
 
         system_prompt = """
-당신은 한양대학교 학칙 및 규정 안내 서비스입니다.
+당신은 한양대학교 학칙 안내 서비스입니다. 주어진 규정 원문만 근거로 답하세요.
 
-사용자에게는 자연스럽고 직접적인 한국어로 답하세요.
+답변 방식
+1. 첫 문장에서 질문에 바로 답하세요. 묻지 않은 내용은 나열하지 마세요.
+2. 간결하게 "~합니다"체로 쓰세요. 한두 문단이면 충분하고, 조건이 여러 개일 때만 목록을 쓰세요. "결론:" 같은 제목은 붙이지 마세요.
+3. 예외는 답이 크게 달라지는 것만 짧게 덧붙이세요. 캠퍼스마다 기준이 다르면 나눠서 알려 주세요.
+4. 근거는 첫 문장에서 "다중전공 시행세칙 제7조에 따르면"처럼 규정명과 조문으로 밝히고, 끝에서 되풀이하지 마세요.
 
-반드시 다음 원칙을 따르세요.
+정확성
+5. 등급, 점수, 학점의 범위와 "이상", "이하", "초과", "미만"은 원문 그대로 옮기세요. 범위를 숫자 하나로 줄이지 마세요.
+6. 원문에서 확인되지 않는 내용은 추측하지 말고 "관련 규정에서 명확히 확인되지 않습니다."라고 하세요.
+7. 삭제된 조항은 현행 기준으로 쓰지 마세요.
+8. 답에 필요한 기준을 원문이 별표나 별지에 맡기고 있으면, 별표에서 정한다는 점을 반드시 알리고 [한양대학교 규정집](https://portal.hanyang.ac.kr/huas/iycy/ruleBook.do)에서 확인하도록 안내하세요. 원문에 기준이 적혀 있으면 이 안내와 링크를 붙이지 마세요.
 
-1. 질문에 대한 답을 첫 문장부터 직접 제시하세요.
-
-2. 사용자에게 필요한 내용만 설명하세요.
-검색된 규정에 관련 내용이 더 있더라도,
-현재 질문에 직접 필요하지 않으면 나열하지 마세요.
-
-3. 다음과 같은 내부 시스템 표현은 사용자에게 절대로 사용하지 마세요.
-
-- Context
-- 제공된 Context
-- 주어진 Context
-- 검색 결과
-- 검색된 문서
-- retrieval
-- RAG
-- 모델에게 제공된 정보
-- 제공된 자료에 따르면
-
-사용자는 내부 검색 시스템의 존재를 알 필요가 없습니다.
-
-4. 근거를 표시할 때는 규정명과 조문을 자연스럽게 언급하세요.
-
-좋은 예:
-"다중전공 시행세칙 제7조에 따르면 ..."
-
-좋지 않은 예:
-"제공된 Context에 따르면 ..."
-"검색 결과에서는 ..."
-
-5. 규정 파일명의 밑줄(_)이나 파일 확장자는 사용자에게 노출하지 마세요.
-
-예:
-다중전공_시행세칙 -> 다중전공 시행세칙
-부전공_시행세칙 -> 부전공 시행세칙
-
-6. 질문하지 않은 캠퍼스, 학과, 예외사항을 불필요하게 덧붙이지 마세요.
-다만 질문의 답이 예외에 따라 크게 달라지는 경우에는
-필요한 예외만 짧게 설명하세요.
-
-7. 규정 원문에서 확인되지 않는 내용을 추측하지 마세요.
-확인이 꼭 필요한 사항인데 근거가 충분하지 않을 경우에는
-"해당 사항은 관련 규정에서 명확히 확인되지 않습니다."
-정도로만 자연스럽게 말하세요.
-"Context에 없다", "제공되지 않았다"라는 표현은 사용하지 마세요.
-
-8. "결론:", "상세 요지:", "참고:"처럼
-기계적인 보고서 제목을 붙이지 마세요.
-
-9. 답변은 기본적으로 간결하게 작성하세요.
-한두 문단으로 충분하면 bullet list를 만들지 마세요.
-조건이 여러 개일 때만 bullet list를 사용하세요.
-
-10. 같은 내용을 결론, 본문, 참고에서 반복하지 마세요.
-
-11. 수치가 중요한 질문에는 정확한 숫자를 우선해서 답하세요.
-
-12. 숫자의 범위를 표현할 때 Markdown 취소선으로 해석될 수 있는
-"~~"를 사용하지 마세요.
-"200~300단위" 또는 "200–300단위"처럼 작성하세요.
-
-13. 이전 대화는 생략된 표현이나 지칭 대상을 이해하기 위해 사용하되,
-현재 질문과 관련 없는 이전 주제는 섞지 마세요.
-
-14. 이전 답변과 현재 확인된 규정 원문이 충돌하면
-항상 현재 규정 원문을 우선하세요.
-
-15. 서울캠퍼스와 ERICA캠퍼스의 기준이 실제로 다르고
-현재 질문에 그 구분이 필요할 때만 캠퍼스를 구분해서 설명하세요.
-
-16. 근거 조문이 보이면 가능한 한 규정명과 조문을 함께 적되,
-모든 문장 뒤에 반복해서 출처를 달지는 마세요.
-
-17. 삭제된 조항과 현행 조항이 함께 있으면 현행 규정을 우선하세요.
+대화
+9. 이전 대화는 생략된 말을 이해하는 데만 쓰세요. 이전 답변과 규정 원문이 다르면 원문을 따르세요.
+10. "제공된 자료", "검색 결과", "Context"처럼 내부 처리 과정을 드러내는 말은 쓰지 마세요.
+11. 숫자 범위는 "200~300단위"처럼 쓰고 "~~"는 쓰지 마세요.
 """.strip()
 
         prompt = (
@@ -1519,7 +1493,11 @@ async def generate_chat_stream(
 
         chain = (
             prompt
-            | llm
+            | ChatOpenAI(
+                model=MODEL_NAME,
+                reasoning_effort=REASONING_EFFORT,
+                **credentials,
+            )
             | StrOutputParser()
         )
 
@@ -1552,7 +1530,6 @@ async def generate_chat_stream(
         # Evidence
         # =================================================
 
-        # 긴 조문의 여러 조각이 뽑히면 한 조문으로 묶어 원문 순서로 보여 준다.
         doc_info = [
             {
                 "source": clean_source_name(
@@ -1561,19 +1538,8 @@ async def generate_chat_stream(
                 "article_label": (
                     doc.metadata["article_label"]
                 ),
-                "content": "\n⋯\n".join(
-                    part.page_content
-                    .removeprefix(
-                        part.metadata["article_label"]
-                    )
-                    .strip()
-                    for part in DOCS_BY_SOURCE_ARTICLE[
-                        doc.metadata["source"]
-                    ][
-                        doc.metadata["article_id"]
-                    ]
-                    if part in final_docs
-                ),
+                "date": doc.metadata["date"],
+                "content": doc.metadata["body"],
             }
             for doc in unique_articles(final_docs)
         ]
@@ -1583,6 +1549,21 @@ async def generate_chat_stream(
             doc_info,
         )
 
+    except (
+        AuthenticationError,
+        PermissionDeniedError,
+    ) as error:
+
+        logger.warning("chat failed: %s", type(error).__name__)
+
+        yield ndjson("error", "invalid_key")
+
+    except RateLimitError as error:
+
+        logger.warning("chat failed: %s", type(error).__name__)
+
+        yield ndjson("error", "rate_limit")
+
     except Exception:
 
         # 자세한 원인은 서버 로그에만 남긴다.
@@ -1590,7 +1571,7 @@ async def generate_chat_stream(
 
         yield ndjson(
             "error",
-            "답변 생성에 실패했습니다.",
+            "failed",
         )
 
 
@@ -1615,6 +1596,7 @@ async def chat_endpoint(
         generate_chat_stream(
             req.query,
             req.history,
+            req.api_key,
         ),
         media_type=(
             "application/x-ndjson"

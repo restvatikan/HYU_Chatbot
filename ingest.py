@@ -6,6 +6,7 @@ data/ 나 청킹 방식이 바뀌었을 때만 `python ingest.py`가 OpenAI API�
 
 import glob
 import hashlib
+import json
 import os
 import re
 
@@ -17,6 +18,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 DATA_DIR = "./data"
 INDEX_PATH = "./index/embeddings.npz"
+EXAMPLES_PATH = "./examples.json"
 EMBEDDING_MODEL = "text-embedding-3-small"
 
 # 조문 제목 줄: "제4조(이수학점)", "제6조의2(학위수여)", "제2조", "제74조 내지 제76조"
@@ -66,6 +68,8 @@ def split_articles(text, source):
             "article_title": title or "",
             "article_label": heading,
             "deleted": bool(DELETED_RE.fullmatch(body)),
+            # 검색은 조각으로 하고, 답변에는 조문 전체를 쓴다.
+            "body": body,
         }
 
         for part in text_splitter.split_text(body) or [""]:
@@ -79,13 +83,23 @@ def split_articles(text, source):
     return docs
 
 
+def read_rule(path):
+    """규정 파일을 첫 줄("개정일: 2025-09-01")과 본문으로 나눈다."""
+
+    with open(path, encoding="utf-8") as f:
+        date, _, text = f.read().partition("\n")
+    return date, text
+
+
 def load_chunks():
     docs = []
 
     for path in sorted(glob.glob(os.path.join(DATA_DIR, "*.txt"))):
         source = os.path.basename(path).removesuffix(".txt")
-        with open(path, encoding="utf-8") as f:
-            docs.extend(split_articles(f.read(), source))
+        date, text = read_rule(path)
+        for doc in split_articles(text, source):
+            doc.metadata["date"] = date
+            docs.append(doc)
 
     if not docs:
         raise RuntimeError(f"{DATA_DIR}에서 학칙 원문을 찾지 못했습니다.")
@@ -139,6 +153,18 @@ def build_index():
     print(f"✅ Saved {INDEX_PATH}")
 
 
+def check_examples():
+    """첫 화면의 예시가 지금의 규정으로 기록한 것인지 확인한다."""
+
+    if not os.path.exists(EXAMPLES_PATH):
+        return
+    with open(EXAMPLES_PATH, encoding="utf-8") as f:
+        recorded = json.load(f)["fingerprint"]
+    if recorded != fingerprint(load_chunks()):
+        print("⚠️ 규정이 바뀌어 예시가 오래됐습니다. `python record_examples.py`로 다시 기록하세요.")
+
+
 if __name__ == "__main__":
     load_dotenv()
     build_index()
+    check_examples()

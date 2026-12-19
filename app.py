@@ -2,7 +2,7 @@ import html
 import json
 import logging
 import os
-import re
+import time
 from pathlib import Path
 
 import requests
@@ -16,61 +16,76 @@ logger = logging.getLogger(__name__)
 ACCESS_PASSWORD = os.getenv("APP_PASSWORD")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000/chat")
 
-EXAMPLES = [
-    "부전공은 몇 학점 이수해야 해?",
-    "휴학은 최대 몇 년까지 가능해?",
-    "다중전공 신청 자격이 어떻게 돼?",
-    "부전공 시행세칙 제4조 알려줘",
-]
+BASE_DIR = Path(__file__).parent
+RULE_COUNT = len(list((BASE_DIR / "data").glob("*.txt")))
 
-ERROR_TEXT = (
-    "답변을 불러오는 중 문제가 발생했습니다. "
-    "잠시 후 다시 시도해 주세요."
-)
+# record_examples.py가 실제 실행을 기록한 파일
+EXAMPLES = json.loads((BASE_DIR / "examples.json").read_text(encoding="utf-8"))["examples"]
+# 재생할 때 기다리는 시간의 상한(초)
+MAX_REPLAY_WAIT = 2
 
-# "<개정 2006.6.13., 2025.05.23.>" 같은 개정 이력 (html.escape 이후 형태)
-AMENDMENT_RE = re.compile(r"&lt;(?:(?!&gt;).)*\d{4}(?:(?!&gt;).)*&gt;")
+ERROR_TEXT = {
+    "invalid_key": "API 키가 올바르지 않거나 사용할 권한이 없습니다. 키를 다시 입력해 주세요.",
+    "rate_limit": "API 사용 한도에 걸렸습니다. OpenAI 계정의 잔액과 한도를 확인해 주세요.",
+    "failed": "답변을 불러오는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+}
 
 
 st.set_page_config(
-    page_title="한양대학교 학칙 안내",
+    page_title="학칙문답",
     page_icon="📘",
     layout="centered",
 )
-st.html(Path(__file__).parent / "style.css")
+st.html(BASE_DIR / "style.css")
 
-if not ACCESS_PASSWORD:
-    st.error("접근 비밀번호(APP_PASSWORD)가 설정되지 않았습니다.")
-    st.stop()
-
-st.session_state.setdefault("authenticated", False)
 st.session_state.setdefault("messages", [])
+# 직접 질문할 수 있는 상태인지: None, {"label": ..., "api_key": ...}
+st.session_state.setdefault("access", None)
+# 지금 보는 화면: home, chat
+st.session_state.setdefault("view", "home")
 
 
 # =========================================================
-# 로그인
+# 이용 설정
 # =========================================================
 
-def render_login():
-    with st.container(key="login"):
-        st.html(
-            """
-            <h1>한양대학교 학칙 안내</h1>
-            <p>이용하려면 비밀번호를 입력하세요.</p>
-            """
+@st.dialog("직접 질문하기")
+def open_access_dialog():
+    access = st.session_state.access
+
+    if access:
+        st.write(f"{access['label']}입니다.")
+        if st.button("사용 해제", use_container_width=True):
+            st.session_state.access = None
+            st.rerun()
+        return
+
+    st.write("예시는 그냥 볼 수 있고, 직접 질문하려면 아래 중 하나가 필요합니다.")
+    key_tab, password_tab = st.tabs(["내 OpenAI API 키", "비밀번호"])
+
+    with key_tab, st.form("key_form", border=False):
+        api_key = st.text_input(
+            "OpenAI API 키",
+            type="password",
+            placeholder="sk-...",
+            autocomplete="off",
+        ).strip()
+        st.caption(
+            "이 서버를 거쳐 OpenAI로만 보내며 저장하지 않습니다. "
+            "새로고침하면 지워집니다. 비용은 키 주인에게 청구됩니다."
         )
+        if st.form_submit_button("이 키로 질문하기", type="primary", use_container_width=True):
+            if api_key.startswith("sk-") and api_key.isascii():
+                st.session_state.access = {"label": "내 API 키 사용 중", "api_key": api_key}
+                st.rerun()
+            st.error("sk-로 시작하는 API 키를 입력해 주세요.")
 
-        with st.form("login_form", border=False):
-            password = st.text_input("비밀번호", type="password")
-            submitted = st.form_submit_button(
-                "들어가기",
-                type="primary",
-                use_container_width=True,
-            )
-
-        if submitted:
-            if password == ACCESS_PASSWORD:
-                st.session_state.authenticated = True
+    with password_tab, st.form("password_form", border=False):
+        password = st.text_input("비밀번호", type="password")
+        st.caption("비밀번호를 받은 분은 API 키 없이 이용할 수 있습니다.")
+        if st.form_submit_button("들어가기", type="primary", use_container_width=True):
+            if ACCESS_PASSWORD and password == ACCESS_PASSWORD:
+                st.session_state.access = {"label": "비밀번호로 이용 중", "api_key": None}
                 st.rerun()
             st.error("비밀번호가 올바르지 않습니다.")
 
@@ -97,6 +112,9 @@ NEXT_STEP = {
     "search": "찾은 조문을 리랭커가 다시 채점하는 중",
     "rerank": "답변을 작성하는 중",
 }
+
+
+TRACE_LABEL = "과정 자세히 보기"
 
 
 def escape(value):
@@ -177,14 +195,38 @@ def render_trace_event(event):
     )
 
 
-def trace_label(trace):
-    """접힌 상태에서 보이는 한 줄 요약"""
+def render_trace_summary(trace):
+    """답변이 끝난 뒤에도 남는 검색 과정 요약"""
 
-    docs = next((e["docs"] for e in trace if e["step"] == "rerank"), [])
-    if not docs:
-        return "검색 과정"
-    selected = sum(doc["selected"] for doc in docs)
-    return f"검색 과정: 후보 {len(docs)}개 중 {selected}개 선택"
+    steps = {event["step"]: event for event in trace}
+    if "search" not in steps or "rerank" not in steps:
+        return
+
+    found = "".join(
+        f'<span class="tag {key}">{name} {len(steps["search"]["methods"][key])}</span>'
+        for key, (name, _) in METHODS.items()
+    )
+    candidates = steps["rerank"]["docs"]
+    selected = [doc for doc in candidates if doc["selected"]]
+    chips = "".join(
+        f'<li title="{escape(doc["source"])}">{escape(doc["article"])}'
+        f'<span>{doc["score"]:.2f}</span></li>'
+        for doc in selected
+    )
+    st.html(
+        '<section class="summary"><ol class="flow">'
+        f'<li><h3>검색</h3><div class="tags">{found}</div></li>'
+        f"<li><h3>후보 조문</h3><strong>{len(candidates)}개</strong></li>"
+        f"<li><h3>최종 근거</h3><strong>{len(selected)}개</strong></li>"
+        f'</ol><ul class="chips">{chips}</ul></section>'
+    )
+
+
+def format_date(value):
+    """개정일: 2026-11-13 -> 2026.11.13. 개정"""
+
+    label, _, date = value.partition(": ")
+    return f"{date.replace('-', '.')}. {label.removesuffix('일')}"
 
 
 def render_evidence(docs):
@@ -194,18 +236,19 @@ def render_evidence(docs):
     items = []
 
     for doc in docs:
-        source, label, content = (
-            html.escape(str(doc.get(key, "")))
-            for key in ("source", "article_label", "content")
-        )
-        content = AMENDMENT_RE.sub(
-            lambda m: f'<span class="amendment">{m.group(0)}</span>',
-            content,
+        source, label, content, date = (
+            escape(value)
+            for value in (
+                doc["source"],
+                doc["article_label"],
+                doc["content"],
+                format_date(doc["date"]),
+            )
         )
         items.append(
             "<details><summary>"
             f'<span class="article">{label}</span>'
-            f'<span class="source">{source}</span>'
+            f'<span class="source">{source} · {date}</span>'
             f'</summary><div class="provision">{content}</div></details>'
         )
 
@@ -215,14 +258,22 @@ def render_evidence(docs):
     )
 
 
+def render_replay_note():
+    st.html('<p class="replay">실제 실행 기록을 재생한 예시입니다</p>')
+
+
 def render_message(message):
     with st.chat_message(message["role"]):
         if message["role"] == "user":
             st.text(message["content"])
             return
 
+        if message.get("replay"):
+            render_replay_note()
+
         if message.get("trace"):
-            with st.expander(trace_label(message["trace"])):
+            render_trace_summary(message["trace"])
+            with st.expander(TRACE_LABEL):
                 for event in message["trace"]:
                     render_trace_event(event)
 
@@ -234,96 +285,182 @@ def render_message(message):
         render_evidence(message.get("docs"))
 
 
-def stream_response(question, history):
-    """백엔드 응답을 화면에 그리고, 대화 기록에 남길 메시지를 돌려준다."""
+def live_events(question, history):
+    """백엔드에 질문하고 이벤트를 차례로 돌려준다."""
 
-    message = {"role": "assistant", "content": "", "docs": [], "trace": []}
+    with requests.post(
+        BACKEND_URL,
+        json={
+            "query": question,
+            "history": history,
+            "api_key": st.session_state.access["api_key"],
+        },
+        stream=True,
+        timeout=(10, 180),
+    ) as response:
+        response.raise_for_status()
+
+        for line in response.iter_lines(decode_unicode=True):
+            if line:
+                event = json.loads(line)
+                # 키 문제는 자기 키를 쓰는 사람에게만 알린다.
+                if event["type"] == "error" and not st.session_state.access["api_key"]:
+                    event["content"] = "failed"
+                yield event
+
+
+def replay_events(turn):
+    """기록해 둔 이벤트를 실제와 같은 간격으로 돌려준다. API를 호출하지 않는다."""
+
+    for event in turn["events"]:
+        time.sleep(min(event["wait"], MAX_REPLAY_WAIT))
+        yield event
+
+
+def stream_response(events, replay=False):
+    """이벤트를 화면에 그리면서 대화 기록에도 남긴다."""
+
+    message = {
+        "role": "assistant",
+        "content": "",
+        "docs": [],
+        "trace": [],
+        "replay": replay,
+    }
+    # 먼저 넣어 두면 도중에 다른 버튼을 눌러도 그때까지의 내용이 남는다.
+    st.session_state.messages.append(message)
 
     with st.chat_message("assistant"):
+        if replay:
+            render_replay_note()
+        summary = st.empty()
         status = st.status("질문을 이해하는 중", expanded=True)
         answer = st.empty()
 
         try:
-            with requests.post(
-                BACKEND_URL,
-                json={"query": question, "history": history},
-                stream=True,
-                timeout=(10, 180),
-            ) as response:
-                response.raise_for_status()
+            for event in events:
+                content = event["content"]
 
-                for line in response.iter_lines(decode_unicode=True):
-                    if not line:
-                        continue
+                if event["type"] == "trace":
+                    message["trace"].append(content)
+                    with status:
+                        render_trace_event(content)
+                    # with를 벗어나면 완료로 바뀌므로 진행 중으로 되돌린다.
+                    status.update(
+                        label=NEXT_STEP[content["step"]],
+                        state="running",
+                    )
 
-                    event = json.loads(line)
-                    content = event["content"]
+                elif event["type"] == "answer":
+                    message["content"] += content
+                    render_answer(answer, message["content"])
 
-                    if event["type"] == "trace":
-                        message["trace"].append(content)
-                        with status:
-                            render_trace_event(content)
-                        # with를 벗어나면 완료로 바뀌므로 진행 중으로 되돌린다.
-                        status.update(
-                            label=NEXT_STEP[content["step"]],
-                            state="running",
-                        )
+                elif event["type"] == "docs":
+                    message["docs"] = content
 
-                    elif event["type"] == "answer":
-                        message["content"] += content
-                        render_answer(answer, message["content"])
-
-                    elif event["type"] == "docs":
-                        message["docs"] = content
-
-                    elif event["type"] == "error":
-                        raise RuntimeError(content)
-
-            status.update(
-                label=trace_label(message["trace"]),
-                state="complete",
-                expanded=False,
-            )
-            render_evidence(message["docs"])
+                elif event["type"] == "error":
+                    message["error"] = content
+                    break
 
         except Exception:
             logger.exception("chat request failed")
-            status.update(label="검색 과정", state="error", expanded=False)
-            answer.error(ERROR_TEXT)
-            message.update(content=ERROR_TEXT, docs=[], error=True)
+            message["error"] = "failed"
 
-    return message
+        if message.get("error"):
+            message.update(content=ERROR_TEXT[message["error"]], docs=[])
+            status.update(label=TRACE_LABEL, state="error", expanded=False)
+            answer.error(message["content"])
+            if message["error"] == "invalid_key":
+                # 상단 바의 이용 상태까지 다시 그린다.
+                st.session_state.access = None
+                st.rerun()
+        else:
+            with summary:
+                render_trace_summary(message["trace"])
+            status.update(label=TRACE_LABEL, state="complete", expanded=False)
+            render_evidence(message["docs"])
 
 
 # =========================================================
 # 화면
 # =========================================================
 
-def render_header():
-    with st.container(key="header"):
-        title, action = st.columns([4, 1], vertical_alignment="center")
-        title.html("<h1>한양대학교 학칙 안내</h1>")
-        if action.button("새 대화", use_container_width=True):
-            st.session_state.messages = []
-            st.rerun()
+def go(view):
+    st.session_state.view = view
 
 
-def render_welcome():
-    """첫 화면. 예시 질문을 누르면 그 질문을 돌려준다."""
+def start_new_chat():
+    st.session_state.messages = []
+    go("home")
 
-    with st.container(key="welcome"):
+
+def render_nav():
+    access = st.session_state.access
+
+    with st.container(key="nav"):
+        brand, new_chat, setting = st.columns(3, vertical_alignment="center")
+        brand.button("학칙문답", key="brand", help="홈으로", on_click=go, args=("home",))
+        new_chat.button(
+            "새 대화",
+            key="new_chat",
+            on_click=start_new_chat,
+            disabled=st.session_state.view == "home" and not st.session_state.messages,
+        )
+        if setting.button(access["label"] if access else "이용 설정", key="setting"):
+            open_access_dialog()
+
+
+def ask(question):
+    """질문을 넘겨 두고 대화 화면으로 간다. 이용 방법을 고르기 전이면 먼저 묻는다."""
+
+    st.session_state.pending = question
+    if st.session_state.access:
+        st.rerun()
+    open_access_dialog()
+
+
+def render_home():
+    with st.container(key="home"):
         st.html(
-            """
+            f"""
             <h1>한양대학교 학칙,<br>조문으로 답합니다</h1>
             <p>
-                학칙과 시행세칙 25개에서 관련 조문을 찾아
+                학칙과 시행세칙 {RULE_COUNT}개에서 관련 조문을 찾아
                 근거와 함께 알려드립니다.
             </p>
             """
         )
-        for example in EXAMPLES:
-            if st.button(example, use_container_width=True):
-                return example
+        question = st.chat_input("학칙에 대해 질문하세요", key="home_input")
+
+        if st.session_state.messages:
+            st.button(
+                "이전 대화 이어 보기",
+                key="resume",
+                icon=":material/arrow_forward:",
+                type="tertiary",
+                on_click=go,
+                args=("chat",),
+            )
+
+        st.html(
+            """
+            <h2>예시로 보기</h2>
+            <p class="guide">
+                조문을 찾아 답하는 과정을 실제 실행 기록으로 보여 드립니다.
+                API 키나 비밀번호가 필요 없습니다.
+            </p>
+            """
+        )
+        with st.container(key="examples"):
+            for number, example in enumerate(EXAMPLES):
+                questions = " → ".join(turn["question"] for turn in example["turns"])
+                if st.button(
+                    f"{questions} :gray[{example['point']}]",
+                    key=f"example_{number}",
+                    use_container_width=True,
+                ):
+                    st.session_state.example = example
+                    st.rerun()
 
         st.html(
             """
@@ -334,36 +471,57 @@ def render_welcome():
             """
         )
 
-
-if not st.session_state.authenticated:
-    render_login()
-    st.stop()
-
-question = st.chat_input("학칙에 대해 질문하세요")
-messages = st.session_state.messages
-
-# 질문이 들어오면 답변을 기다리지 않고 시작 화면부터 지운다.
-welcome = st.empty()
-
-if not messages and not question:
-    with welcome.container():
-        question = render_welcome()
     if question:
-        welcome.empty()
+        ask(question)
 
-if messages or question:
-    render_header()
 
-for message in messages:
-    render_message(message)
-
-if question:
-    history = [
-        {"role": m["role"], "content": m["content"]}
-        for m in messages
-        if not m.get("error")
-    ]
+def add_turn(question, events, replay=False):
     user_message = {"role": "user", "content": question}
     render_message(user_message)
-    messages.append(user_message)
-    messages.append(stream_response(question, history))
+    st.session_state.messages.append(user_message)
+    stream_response(events, replay)
+
+
+def render_chat(question, example):
+    messages = st.session_state.messages
+    typed = st.chat_input("학칙에 대해 질문하세요", key="chat_input")
+
+    for message in messages:
+        render_message(message)
+
+    if typed:
+        if st.session_state.access:
+            question = typed
+        else:
+            ask(typed)
+
+    if example:
+        for turn in example["turns"]:
+            add_turn(turn["question"], replay_events(turn), replay=True)
+
+    if question:
+        history = [
+            {"role": m["role"], "content": m["content"]}
+            for m in messages
+            if not m.get("error")
+        ]
+        add_turn(question, live_events(question, history))
+
+
+# 다른 화면에서 넘겨받은 질문이나 예시. 이용 방법을 고르지 않고 닫았으면 버린다.
+pending = st.session_state.pop("pending", None)
+pending = pending if st.session_state.access else None
+example = st.session_state.pop("example", None)
+if pending or example:
+    go("chat")
+
+render_nav()
+
+# 대화 화면으로 넘어갈 때 홈이 남아 보이지 않게 자리를 비운다.
+home = st.empty()
+
+if st.session_state.view == "home":
+    with home.container():
+        render_home()
+else:
+    render_chat(pending, example)

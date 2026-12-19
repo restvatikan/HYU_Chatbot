@@ -9,7 +9,8 @@
     --ink-faint: #75818d;
     --line: #dce3ea;
     --page: #ffffff;
-    --column: 720px;
+    --column: 760px;
+    --nav: 3.5rem;
 }
 
 /* ---------- 바탕 ---------- */
@@ -26,8 +27,14 @@
     overflow-wrap: anywhere;
 }
 
+/* 투명한 Streamlit 기본 상단 막대가 버튼을 덮어 클릭을 막으므로 없앤다. */
 [data-testid="stHeader"] {
-    background: transparent;
+    display: none;
+}
+
+.stApp :is([data-testid="stMarkdownContainer"], [data-testid="stText"]),
+.stApp [data-testid="stMarkdownContainer"] :is(p, li) {
+    word-break: keep-all;
 }
 
 /* 진행 상태는 대화 안에서 보여 주므로 Streamlit 기본 표시는 숨긴다. */
@@ -46,7 +53,7 @@
 }
 
 [data-testid="stMainBlockContainer"] {
-    padding-top: 2rem;
+    padding-top: calc(var(--nav) + 1rem);
     padding-bottom: 3rem;
 }
 
@@ -78,34 +85,81 @@
     color: #ffffff;
 }
 
-/* ---------- 로그인 ---------- */
+/* ---------- 상단 바 ---------- */
 
-.st-key-login {
-    max-width: 22rem;
-    margin: 16vh auto 0;
+.st-key-nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    width: 100%;
+    height: var(--nav);
+    border-bottom: 1px solid var(--line);
+    background: var(--page);
 }
 
-.st-key-login h1 {
-    margin: 0;
-    padding: 0;
-    font-size: 1.625rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+.st-key-nav [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: var(--column);
+    height: var(--nav);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
 }
 
-.st-key-login p {
-    margin: 0.5rem 0 0;
-    color: var(--ink-soft);
+.st-key-nav [data-testid="stColumn"] {
+    flex: none;
+    width: auto;
+    min-width: 0;
 }
 
-/* ---------- 첫 화면 ---------- */
+.st-key-nav [data-testid="stColumn"]:first-child {
+    margin-right: auto;
+}
 
-.st-key-welcome {
+.st-key-nav :is([data-testid="stVerticalBlock"], [data-testid="stElementContainer"], [data-testid="stButton"]) {
+    width: auto !important;
+}
+
+.st-key-nav [data-testid="stButton"] button {
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: transparent;
+    white-space: nowrap;
+}
+
+.st-key-nav [data-testid="stButton"] button p {
+    font-size: 0.9375rem;
+}
+
+.st-key-nav [data-testid="stButton"] button:hover:enabled {
+    background: var(--blue-tint);
+}
+
+.st-key-nav [data-testid="stButton"] button:disabled {
+    color: #a8b2bc;
+}
+
+.st-key-nav .st-key-brand button {
+    margin-left: -1rem;
+    color: var(--blue);
+}
+
+.st-key-nav .st-key-brand button p {
+    font-size: 1.1875rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+/* ---------- 홈 ---------- */
+
+.st-key-home {
     gap: 0;
-    padding-top: 9vh;
+    padding-top: 7vh;
 }
 
-.st-key-welcome h1 {
+.st-key-home h1 {
     margin: 0;
     padding: 0;
     font-size: clamp(1.875rem, 6vw, 2.625rem);
@@ -114,74 +168,106 @@
     line-height: 1.25;
 }
 
-.st-key-welcome p {
-    margin: 1rem 0 2.25rem;
+.st-key-home p {
+    margin: 0.875rem 0 1.75rem;
     color: var(--ink-soft);
     font-size: 1.0625rem;
     line-height: 1.6;
 }
 
-/* 예시 질문: 조문 목록처럼 줄로 나눈다. */
-.st-key-welcome [data-testid="stButton"] button {
-    justify-content: flex-start;
-    min-height: 3.25rem;
-    padding: 0.5rem 0.25rem;
+.st-key-home [data-testid="stChatInput"] > div {
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    background: var(--page);
+}
+
+.st-key-home [data-testid="stChatInput"] > div * {
+    background-color: transparent;
+}
+
+.st-key-resume {
+    margin-top: 0.75rem;
+}
+
+.st-key-home .st-key-resume button {
+    padding-inline: 0.25rem;
     border: 0;
-    border-top: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    text-align: left;
+    color: var(--blue);
 }
 
-.st-key-welcome [data-testid="stButton"] button::after {
-    content: "→";
-    margin-left: auto;
-    color: var(--ink-faint);
-}
-
-.st-key-welcome [data-testid="stButton"] button:hover {
-    background: var(--blue-tint);
-}
-
-.st-key-welcome [data-testid="stButton"] button p {
+.st-key-home .st-key-resume button p {
     margin: 0;
     color: inherit;
-    font-size: 1rem;
+    font-size: 0.9375rem;
 }
 
-.st-key-welcome p.notice {
-    margin: 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    color: var(--ink-faint);
-    font-size: 0.8125rem;
-}
-
-/* ---------- 대화 화면 머리 ---------- */
-
-.st-key-header {
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--line);
-}
-
-.st-key-header h1 {
-    margin: 0;
+.st-key-home h2 {
+    margin: 3rem 0 0;
     padding: 0;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
-.st-key-header [data-testid="stHorizontalBlock"] {
-    flex-wrap: nowrap;
+.st-key-home p.guide {
+    margin: 0.25rem 0 1rem;
+    font-size: 0.875rem;
 }
 
-.st-key-header [data-testid="stColumn"] {
-    min-width: 0;
+.st-key-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.75rem;
 }
 
-.st-key-header [data-testid="stColumn"]:last-child {
-    flex: 0 0 5.5rem;
+.st-key-examples > *,
+.st-key-examples [data-testid="stButton"] {
+    width: 100% !important;
+    height: 100%;
+}
+
+.st-key-examples [data-testid="stButton"] button {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: 8rem;
+    padding: 1rem 1.125rem;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.st-key-examples [data-testid="stButton"] button::after {
+    content: "▶ 재생";
+    margin-top: auto;
+    padding-top: 0.75rem;
+    color: var(--blue);
+    font-size: 0.8125rem;
+}
+
+.st-key-examples [data-testid="stButton"] button p {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    color: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* 보여 주는 장점을 질문 위에 작게 둔다. */
+.st-key-examples [data-testid="stButton"] button p span {
+    order: -1;
+    margin-bottom: 0.25rem;
+    color: var(--ink-faint) !important;
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.st-key-home p.notice {
+    margin: 1.5rem 0 0;
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
 }
 
 /* ---------- 메시지 ---------- */
@@ -214,8 +300,85 @@
 }
 
 [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] :is(p, li) {
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.replay {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+}
+
+.replay::before {
+    content: "▶ ";
+    color: var(--blue);
+}
+
+/* ---------- 검색 과정 요약 ---------- */
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    animation: stage-in 0.35s ease-out;
+}
+
+.summary :is(h3, ol, ul, li) {
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    list-style: none;
+}
+
+.summary .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+}
+
+.summary .flow li {
+    position: relative;
+}
+
+.summary .flow li + li::before {
+    content: "→";
+    position: absolute;
+    bottom: 0;
+    left: -1.375rem;
+    color: var(--ink-faint);
+}
+
+.summary h3 {
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.summary .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.375rem;
+}
+
+.summary .chips li {
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    background: var(--blue-tint);
+    color: var(--blue-dark);
+    font-size: 0.8125rem;
+}
+
+.summary .chips span {
+    margin-left: 0.375rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 검색 과정 ---------- */
@@ -259,7 +422,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stage {
+    :is(.stage, .summary) {
         animation: none;
     }
 }
@@ -477,11 +640,6 @@
     font-size: 0.9375rem;
     line-height: 1.75;
     white-space: pre-line;
-}
-
-.evidence .amendment {
-    color: var(--ink-faint);
-    font-size: 0.75rem;
 }
 
 /* ---------- 입력창 ---------- */

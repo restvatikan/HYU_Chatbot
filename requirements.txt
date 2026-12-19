@@ -7,8 +7,8 @@ langchain-core==0.3.80
 langchain-openai==0.3.26
 langchain-text-splitters==0.3.8
 rank_bm25==0.2.2
-sentence-transformers==4.1.0
-transformers==4.51.3
+sentence-transformers==5.1.0
+transformers==4.55.4
 torch==2.9.0
 numpy==2.2.2
 pydantic==2.10.6

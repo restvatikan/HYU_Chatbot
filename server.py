@@ -5,10 +5,10 @@ import asyncio
 import logging
 
 import numpy as np
-import tiktoken
 
 from collections import defaultdict
-from typing import List, Dict, Optional, Tuple
+from itertools import zip_longest
+from typing import List, Dict
 
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder
+from torch.nn import Sigmoid
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.messages import HumanMessage, AIMessage
@@ -44,7 +45,9 @@ app = FastAPI(
 
 MODEL_NAME = "gpt-6-luna"
 REASONING_EFFORT = "low"
-
+RERANKER_MODEL = "nlpai-lab/KURE-Reranker-nano"
+# 이 점수보다 낮은 조문은 근거로 쓰지 않는다.
+MIN_RERANK_SCORE = 0.1
 DENSE_K = int(
     os.getenv("DENSE_K", "6")
 )
@@ -95,49 +98,62 @@ embeddings = OpenAIEmbeddings(
 )
 
 
-def dense_search(
-    search_query: str,
-):
+def interleave(rankings, limit):
+    """질의별 순위를 번갈아 합쳐 질의마다 상위 결과가 남게 한다."""
 
-    # OpenAI 임베딩은 정규화되어 있어 내적이 곧 코사인 유사도다.
-    scores = vectors @ np.asarray(
-        embeddings.embed_query(search_query),
-        dtype=np.float32,
+    merged = dict.fromkeys(
+        index
+        for same_rank in zip_longest(*rankings)
+        for index in same_rank
+        if index is not None
     )
+    return [doc_store[index] for index in list(merged)[:limit]]
 
-    return [
-        doc_store[index]
-        for index
-        in np.argsort(-scores)[:DENSE_K]
-    ]
+
+def dense_search(
+    queries: List[str],
+):
+    # OpenAI 임베딩은 정규화되어 있어 내적이 곧 코사인 유사도다.
+    scores = (
+        np.asarray(
+            embeddings.embed_documents(queries),
+            dtype=np.float32,
+        )
+        @ vectors.T
+    )
+    return interleave(
+        [np.argsort(-row)[:DENSE_K].tolist() for row in scores],
+        DENSE_K,
+    )
 
 
 # =========================================================
 # Tokenizer
 # =========================================================
 
-try:
-    tokenizer = tiktoken.encoding_for_model(
-        MODEL_NAME
-    )
-except KeyError:
-    tokenizer = tiktoken.get_encoding(
-        "cl100k_base"
-    )
-
-
-def tiktoken_tokenizer(
+def bm25_tokenizer(
     text: str,
 ):
-    return [
-        str(token_id)
-        for token_id in tokenizer.encode(text)
-    ]
+    """한글은 두 글자씩 겹쳐 자른다. "휴학은"과 "휴학기간"이 "휴학"으로 만난다."""
+
+    tokens = []
+    for word in re.findall(
+        r"[0-9a-z]+|[가-힣]+",
+        text.lower(),
+    ):
+        if len(word) <= 2 or word.isascii():
+            tokens.append(word)
+        else:
+            tokens.extend(
+                word[i:i + 2]
+                for i in range(len(word) - 1)
+            )
+    return tokens
 
 
 bm25 = BM25Okapi(
     [
-        tiktoken_tokenizer(index_text(doc))
+        bm25_tokenizer(index_text(doc))
         for doc in doc_store
     ]
 )
@@ -148,8 +164,10 @@ bm25 = BM25Okapi(
 # =========================================================
 
 reranker = CrossEncoder(
-    "BAAI/bge-reranker-v2-m3",
+    RERANKER_MODEL,
     max_length=512,
+    # 점수를 0~1로 맞춘다. 이 모델의 기본 출력은 범위가 없는 원점수다.
+    activation_fn=Sigmoid(),
 )
 
 llm = ChatOpenAI(
@@ -243,22 +261,39 @@ def ndjson(
 
 def trace_event(
     step: str,
-    title: str,
-    detail: str,
+    **data,
 ):
-    """
-    발표/디버깅용 구조화 이벤트.
-    app.py의 진행 과정 UI에서 그대로 사용한다.
-    """
+    """app.py의 검색 과정 화면이 그대로 사용하는 구조화 이벤트."""
 
     return ndjson(
         "trace",
-        {
-            "step": step,
-            "title": title,
-            "detail": detail,
-        },
+        {"step": step, **data},
     )
+
+
+def article_key(doc):
+    return (
+        doc.metadata["source"],
+        doc.metadata["article_id"],
+    )
+
+
+def article_info(doc):
+    return {
+        "article": doc.metadata["article_label"],
+        "source": clean_source_name(
+            doc.metadata["source"]
+        ),
+    }
+
+
+def unique_articles(docs):
+    """긴 조문은 여러 조각으로 나뉘므로 조문마다 하나만 남긴다."""
+
+    first = {}
+    for doc in docs:
+        first.setdefault(article_key(doc), doc)
+    return list(first.values())
 
 
 def normalize_text(
@@ -576,409 +611,72 @@ def history_to_langchain(
 
 
 # =========================================================
-# 멀티턴 검색 Query 재작성
+# 검색 질의 작성
 # =========================================================
 
-QUESTION_INTENT_WORDS = (
-    "학점",
-    "이수",
-    "취득",
-    "신청",
-    "자격",
-    "기간",
-    "방법",
-    "조건",
-    "기준",
-    "몇",
-    "언제",
-    "어떻게",
-    "가능",
-    "포기",
-    "취소",
-    "선발",
-    "성적",
-    "졸업",
-    "학위",
+class SearchQuery(BaseModel):
+    """검색에 사용할 질의"""
+
+    question: str = Field(
+        description="이전 대화 없이도 뜻이 통하는 완전한 질문"
+    )
+    keywords: List[str] = Field(
+        description="관련 조문에 나올 법한 학칙 용어 2~5개"
+    )
+
+
+SEARCH_QUERY_PROMPT = """
+한양대학교 학칙과 시행세칙에서 조문을 찾기 위한 검색 질의를 만드세요.
+질문에 답하지 마세요.
+
+question
+- 마지막 질문이 이전 대화에 기대고 있으면, 생략된 주제와 묻는 내용을 채워 완전한 질문으로 쓰세요.
+- 이미 완전한 질문이면 그대로 쓰세요.
+- 규정명, 조문 번호, 캠퍼스, 학과, 숫자는 바꾸거나 새로 지어내지 마세요.
+
+keywords
+- 일상 표현을 학칙에서 쓰는 용어로 바꿔 쓰세요.
+- 예: "학교 쉬고 싶은데 얼마나 쉴 수 있어?" -> 휴학, 휴학기간
+- 조문 번호나 답이 될 숫자는 추측해서 넣지 마세요.
+""".strip()
+
+query_writer = ChatOpenAI(
+    model=MODEL_NAME,
+    reasoning_effort=REASONING_EFFORT,
+    timeout=8,
+    max_retries=0,
+).with_structured_output(
+    SearchQuery,
+    method="json_schema",
+    strict=True,
 )
 
 
-def strip_short_topic(
-    text: str,
-):
-
-    text = text.strip()
-
-    text = re.sub(
-        r"[?？]\s*$",
-        "",
-        text,
-    )
-
-    text = re.sub(
-        r"(은|는|도)\s*$",
-        "",
-        text,
-    )
-
-    return text.strip()
-
-
-def split_subject_predicate(
-    question: str,
-) -> Optional[Tuple[str, str]]:
-
-    question = question.strip()
-
-    question = re.sub(
-        r"[?？]\s*$",
-        "",
-        question,
-    )
-
-    match = re.match(
-        r"^(.+?)(?:은|는)\s*(.+)$",
-        question,
-    )
-
-    if not match:
-        return None
-
-    subject = match.group(1).strip()
-    predicate = match.group(2).strip()
-
-    if not subject or not predicate:
-        return None
-
-    return (
-        subject,
-        predicate,
-    )
-
-
-def find_recent_predicate(
-    history,
-) -> Optional[str]:
-
-    for item in reversed(history):
-
-        if item["role"] != "user":
-            continue
-
-        result = split_subject_predicate(
-            item["content"]
-        )
-
-        if not result:
-            continue
-
-        _, predicate = result
-
-        if any(
-            word in predicate
-            for word in QUESTION_INTENT_WORDS
-        ):
-            return predicate
-
-    return None
-
-
-def find_recent_topic(
-    history,
-) -> Optional[str]:
-
-    for item in reversed(history):
-
-        if item["role"] != "user":
-            continue
-
-        text = item["content"]
-
-        source_hints = (
-            detect_source_hints(text)
-        )
-
-        if not source_hints:
-            continue
-
-        split_result = (
-            split_subject_predicate(
-                text
-            )
-        )
-
-        if split_result:
-
-            subject, _ = split_result
-
-            return subject
-
-        return strip_short_topic(
-            text
-        )
-
-    return None
-
-
-def is_topic_only_question(
-    query: str,
-):
-    """
-    예:
-
-    다중전공은?
-    부전공은?
-    복수전공은?
-    """
-
-    if len(query.strip()) > 25:
-        return False
-
-    # "학칙 제24조 알려줘"는 그 자체로 완결된 질문이다.
-    if ARTICLE_REF_RE.search(query):
-        return False
-
-    if not detect_source_hints(
-        query
-    ):
-        return False
-
-    if any(
-        word in query
-        for word in QUESTION_INTENT_WORDS
-    ):
-        return False
-
-    return True
-
-
-def build_contextual_query(
+async def write_search_query(
     query: str,
     history,
-):
-    """
-    별도 LLM 호출 없이 간단한 멀티턴 검색 질의를 구성한다.
+) -> SearchQuery:
+    """질의 작성에 실패해도 원래 질문으로 검색을 이어간다."""
 
-    예:
-
-    Q1:
-    부전공은 몇 학점 이수해야 해?
-
-    Q2:
-    다중전공은?
-
-    ->
-    다중전공 몇 학점 이수해야 해
-
-
-    Q1:
-    다중전공은 몇 학점 이수해야 해?
-
-    Q2:
-    그럼 ERICA는?
-
-    ->
-    다중전공 ERICA 몇 학점 이수해야 해
-    """
-
-    query = query.strip()
-
-    if not history:
-        return query
-
-    recent_predicate = (
-        find_recent_predicate(
-            history
-        )
-    )
-
-    recent_topic = (
-        find_recent_topic(
-            history
-        )
-    )
-
-    # -----------------------------------------------------
-    # 새 주제 + 생략된 술어
-    # -----------------------------------------------------
-
-    if (
-        is_topic_only_question(
-            query
-        )
-        and recent_predicate
-    ):
-
-        current_topic = (
-            strip_short_topic(
-                query
-            )
-        )
-
-        return (
-            f"{current_topic} "
-            f"{recent_predicate}"
-        )
-
-    # -----------------------------------------------------
-    # 이전 주제를 그대로 이어가는 짧은 후속 질문
-    # -----------------------------------------------------
-
-    followup_words = (
-        "그럼",
-        "그러면",
-        "그렇다면",
-        "그 경우",
-        "이 경우",
-        "그건",
-        "그거",
-        "거기는",
-        "여기는",
-    )
-
-    explicit_followup = any(
-        word in query
-        for word in followup_words
-    )
-
-    short_elliptical = (
-        len(query) <= 20
-        and re.search(
-            r"(은|는|도)\s*[?？]?$",
-            query,
-        )
-        is not None
-    )
-
-    if (
-        recent_topic
-        and recent_predicate
-        and (
-            explicit_followup
-            or short_elliptical
-        )
-    ):
-
-        modifier = query
-
-        for word in followup_words:
-
-            modifier = modifier.replace(
-                word,
-                "",
-            )
-
-        modifier = strip_short_topic(
-            modifier
-        )
-
-        return (
-            f"{recent_topic} "
-            f"{modifier} "
-            f"{recent_predicate}"
-        ).strip()
-
-    return query
-
-
-# =========================================================
-# 검색어 보강
-# =========================================================
-
-def expand_search_query(
-    query: str,
-):
-    """
-    반환값:
-
-    (
-        확장된 검색 질의,
-        실제로 추가한 키워드 리스트
-    )
-    """
-
-    additions = []
-
-    if "학점" in query:
-
-        additions.extend(
+    try:
+        result = await query_writer.ainvoke(
             [
-                "이수학점",
-                "취득학점",
+                ("system", SEARCH_QUERY_PROMPT),
+                *history_to_langchain(history),
+                ("user", f"[마지막 질문]\n{query}"),
             ]
         )
+    except Exception:
+        logger.warning("query rewriting failed", exc_info=True)
+        result = None
 
-    if (
-        "신청" in query
-        or "지원" in query
-    ):
+    if result is None:
+        return SearchQuery(question=query, keywords=[])
 
-        additions.extend(
-            [
-                "신청자격",
-                "신청절차",
-            ]
-        )
-
-    if "자격" in query:
-
-        additions.append(
-            "자격요건"
-        )
-
-    if (
-        "몇 년" in query
-        or "기간" in query
-    ):
-
-        additions.append(
-            "기간"
-        )
-
-    if "졸업" in query:
-
-        additions.extend(
-            [
-                "졸업요건",
-                "학위수여",
-            ]
-        )
-
-    if "학위" in query:
-
-        additions.append(
-            "학위수여"
-        )
-
-    unique_additions = []
-
-    for word in additions:
-
-        if (
-            word not in query
-            and word not in unique_additions
-        ):
-            unique_additions.append(
-                word
-            )
-
-    if not unique_additions:
-
-        return (
-            query,
-            [],
-        )
-
-    expanded_query = (
-        query
-        + " "
-        + " ".join(
-            unique_additions
-        )
-    )
-
-    return (
-        expanded_query,
-        unique_additions,
+    return SearchQuery(
+        # 이어지는 질문이 아니면 사용자의 표현을 그대로 검색한다.
+        question=(result.question.strip() or query) if history else query,
+        keywords=[word.strip() for word in result.keywords if word.strip()][:5],
     )
 
 
@@ -987,39 +685,22 @@ def expand_search_query(
 # =========================================================
 
 def bm25_search(
-    search_query: str,
+    queries: List[str],
 ):
-
-    tokenized_query = (
-        tiktoken_tokenizer(
-            search_query
+    rankings = []
+    for query in queries:
+        scores = bm25.get_scores(
+            bm25_tokenizer(query)
         )
-    )
-
-    scores = bm25.get_scores(
-        tokenized_query
-    )
-
-    # score 0인 문서는 제외
-    ranked = sorted(
-        (
-            (
-                index,
-                float(score),
-            )
-            for index, score
-            in enumerate(scores)
-            if score > 0
-        ),
-        key=lambda x: x[1],
-        reverse=True,
-    )[:BM25_K]
-
-    return [
-        doc_store[index]
-        for index, _
-        in ranked
-    ]
+        # score 0인 문서는 제외
+        rankings.append(
+            [
+                index
+                for index in np.argsort(-scores)[:BM25_K].tolist()
+                if scores[index] > 0
+            ]
+        )
+    return interleave(rankings, BM25_K)
 
 
 # =========================================================
@@ -1349,6 +1030,48 @@ def find_cross_reference_docs(
 
 
 # =========================================================
+# 검색 과정 표시
+# =========================================================
+
+def rerank_trace(
+    candidates,
+    scored_docs,
+    final_docs,
+    methods,
+):
+    """리랭커가 매긴 순서대로, 조문마다 어디서 찾았고 몇 위였는지 정리한다."""
+
+    before = {
+        article_key(doc): rank
+        for rank, doc in enumerate(
+            unique_articles(candidates), start=1
+        )
+    }
+    selected = {article_key(doc) for doc in final_docs}
+    scores = {}
+    for doc, score in scored_docs:
+        scores.setdefault(article_key(doc), float(score))
+
+    return [
+        {
+            **article_info(doc),
+            # 어느 검색에도 없으면 다른 조문이 참조해서 추가된 것이다.
+            "methods": [
+                name
+                for name, docs in methods.items()
+                if article_key(doc) in map(article_key, docs)
+            ],
+            "before": before[article_key(doc)],
+            "score": scores[article_key(doc)],
+            "selected": article_key(doc) in selected,
+        }
+        for doc in unique_articles(
+            [doc for doc, _ in scored_docs]
+        )
+    ]
+
+
+# =========================================================
 # Main RAG
 # =========================================================
 
@@ -1367,89 +1090,31 @@ async def generate_chat_stream(
             history
         )
 
-        contextual_query = (
-            build_contextual_query(
-                query,
-                history,
-            )
+        search_query = await write_search_query(
+            query,
+            history,
+        )
+        question = search_query.question
+        expanded_query = " ".join(
+            [question, *search_query.keywords]
         )
 
-        if contextual_query != query:
-
-            yield trace_event(
-                "01",
-                "이전 대화 반영",
-                (
-                    f'"{query}" → '
-                    f'"{contextual_query}"'
-                ),
-            )
-
-        else:
-
-            yield trace_event(
-                "01",
-                "질문 해석",
-                (
-                    f'"{query}"을 현재 질문의 '
-                    "검색 기준으로 사용합니다."
-                ),
-            )
-
-        # =================================================
-        # 2. Query expansion
-        # =================================================
-
-        (
-            search_query,
-            added_keywords,
-        ) = expand_search_query(
-            contextual_query
+        yield trace_event(
+            "query",
+            question=question,
+            keywords=search_query.keywords,
         )
 
-        if added_keywords:
-
-            yield trace_event(
-                "02",
-                "검색어 확장",
-                (
-                    "추가 키워드: "
-                    + ", ".join(
-                        added_keywords
-                    )
-                ),
-            )
-
-        else:
-
-            yield trace_event(
-                "02",
-                "검색어 확장",
-                (
-                    "추가 키워드 없이 "
-                    "질의를 그대로 사용합니다."
-                ),
-            )
-
         # =================================================
-        # 3. Dense + BM25 병렬 검색
+        # 2. Dense + BM25 병렬 검색, 규칙 검색
         # =================================================
 
-        dense_task = asyncio.to_thread(
-            dense_search,
-            search_query,
+        queries = list(
+            dict.fromkeys([question, expanded_query])
         )
-
-        bm25_task = asyncio.to_thread(
-            bm25_search,
-            search_query,
-        )
-
-        dense_results, bm25_results = (
-            await asyncio.gather(
-                dense_task,
-                bm25_task,
-            )
+        dense_results, bm25_results = await asyncio.gather(
+            asyncio.to_thread(dense_search, queries),
+            asyncio.to_thread(bm25_search, queries),
         )
 
         # 삭제된 조문은 번호로 직접 물었을 때만 후보로 쓴다.
@@ -1465,28 +1130,37 @@ async def generate_chat_stream(
         article_rule_results, (
             article_rule_weight
         ) = exact_article_rule_search(
-            contextual_query
+            question
         )
 
         title_rule_results = (
             title_rule_search(
-                search_query
+                expanded_query
             )
         )
 
-        yield trace_event(
-            "03",
-            "Hybrid Search",
-            (
-                f"Dense {len(dense_results)}개 · "
-                f"BM25 {len(bm25_results)}개 · "
-                f"조문 규칙 {len(article_rule_results)}개 · "
-                f"제목 규칙 {len(title_rule_results)}개"
+        methods = {
+            "dense": dense_results,
+            "bm25": bm25_results,
+            "rule": unique_docs(
+                article_rule_results
+                + title_rule_results
             ),
+        }
+
+        yield trace_event(
+            "search",
+            methods={
+                name: [
+                    article_info(doc)
+                    for doc in unique_articles(docs)
+                ]
+                for name, docs in methods.items()
+            },
         )
 
         # =================================================
-        # 4. RRF
+        # 3. RRF
         # =================================================
 
         RRF_K = 60
@@ -1575,17 +1249,8 @@ async def generate_chat_stream(
             ]
         ]
 
-        yield trace_event(
-            "04",
-            "RRF 후보 통합",
-            (
-                "Dense, BM25, 규칙 검색의 순위를 결합해 "
-                f"상위 {len(base_candidates)}개 후보를 선별했습니다."
-            ),
-        )
-
         # =================================================
-        # 5. 조문 cross-reference 확장
+        # 4. 조문 cross-reference 확장
         # =================================================
 
         reference_docs = (
@@ -1601,28 +1266,6 @@ async def generate_chat_stream(
             )
         )
 
-        if reference_docs:
-
-            yield trace_event(
-                "05",
-                "조문 참조 확장",
-                (
-                    "후보 문서가 참조하는 같은 규정의 "
-                    f"관련 조문 {len(reference_docs)}개를 추가했습니다."
-                ),
-            )
-
-        else:
-
-            yield trace_event(
-                "05",
-                "조문 참조 확인",
-                (
-                    "추가로 따라갈 관련 조문 참조는 "
-                    "없었습니다."
-                ),
-            )
-
         candidates = unique_docs(
             base_candidates
             + reference_docs
@@ -1633,11 +1276,11 @@ async def generate_chat_stream(
         ]
 
         # =================================================
-        # 6. Cross-Encoder reranking
+        # 5. Cross-Encoder reranking
         # =================================================
 
+        scored_docs = []
         final_docs = []
-
         if candidates:
 
             pairs = []
@@ -1663,7 +1306,7 @@ async def generate_chat_stream(
 
                 pairs.append(
                     [
-                        search_query,
+                        question,
                         document_text,
                     ]
                 )
@@ -1691,70 +1334,26 @@ async def generate_chat_stream(
                 reverse=True,
             )
 
+            # 관련 없는 조문까지 근거로 쓰지 않는다. 1위는 항상 남긴다.
             final_docs = [
                 doc
-                for doc, _
-                in scored_docs[
-                    :FINAL_DOCS
-                ]
+                for index, (doc, score)
+                in enumerate(scored_docs[:FINAL_DOCS])
+                if index == 0 or score >= MIN_RERANK_SCORE
             ]
 
-            rerank_summary = []
-
-            for index, (
-                doc,
-                score,
-            ) in enumerate(
-                scored_docs[:3],
-                start=1,
-            ):
-
-                source = clean_source_name(
-                    doc.metadata.get(
-                        "source",
-                        "규정",
-                    )
-                )
-
-                article = (
-                    doc.metadata["article_label"]
-                )
-
-                label = source
-
-                label += (
-                    f" · {article}"
-                )
-
-                rerank_summary.append(
-                    (
-                        f"{index}. "
-                        f"{label} "
-                        f"({float(score):.3f})"
-                    )
-                )
-
-            yield trace_event(
-                "06",
-                "Cross-Encoder Reranking",
-                " / ".join(
-                    rerank_summary
-                ),
-            )
-
-        else:
-
-            yield trace_event(
-                "06",
-                "Cross-Encoder Reranking",
-                (
-                    "재순위화할 후보 문서를 "
-                    "찾지 못했습니다."
-                ),
-            )
+        yield trace_event(
+            "rerank",
+            docs=rerank_trace(
+                candidates,
+                scored_docs,
+                final_docs,
+                methods,
+            ),
+        )
 
         # =================================================
-        # 7. 최종 규정 원문 구성
+        # 6. 최종 규정 원문 구성
         # =================================================
 
         context_parts = []
@@ -1798,17 +1397,8 @@ async def generate_chat_stream(
                 "선별하지 못했습니다."
             )
 
-        yield trace_event(
-            "07",
-            "답변 생성",
-            (
-                f"최종 근거 {len(final_docs)}개를 사용해 "
-                "답변을 구성합니다."
-            ),
-        )
-
         # =================================================
-        # 8. GPT
+        # 7. GPT
         # =================================================
 
         system_prompt = """
@@ -1962,42 +1552,31 @@ async def generate_chat_stream(
         # Evidence
         # =================================================
 
-        doc_info = []
-
-        for doc in final_docs:
-
-            content = (
-                doc.page_content
-                .removeprefix(
+        # 긴 조문의 여러 조각이 뽑히면 한 조문으로 묶어 원문 순서로 보여 준다.
+        doc_info = [
+            {
+                "source": clean_source_name(
+                    doc.metadata["source"]
+                ),
+                "article_label": (
                     doc.metadata["article_label"]
-                )
-                .strip()
-            )
-
-            doc_info.append(
-                {
-                    "source": (
-                        clean_source_name(
-                            doc.metadata.get(
-                                "source",
-                                "규정",
-                            )
-                        )
-                    ),
-
-                    "article_id": (
-                        doc.metadata.get(
-                            "article_id"
-                        )
-                    ),
-
-                    "article_label": (
-                        doc.metadata["article_label"]
-                    ),
-
-                    "content": content,
-                }
-            )
+                ),
+                "content": "\n⋯\n".join(
+                    part.page_content
+                    .removeprefix(
+                        part.metadata["article_label"]
+                    )
+                    .strip()
+                    for part in DOCS_BY_SOURCE_ARTICLE[
+                        doc.metadata["source"]
+                    ][
+                        doc.metadata["article_id"]
+                    ]
+                    if part in final_docs
+                ),
+            }
+            for doc in unique_articles(final_docs)
+        ]
 
         yield ndjson(
             "docs",

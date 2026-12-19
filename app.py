@@ -84,19 +84,107 @@ def render_answer(target, text):
     target.markdown(text.replace("~", r"\~"))
 
 
+# 검색 방법: (이름, 설명)
+METHODS = {
+    "dense": ("의미", "Dense"),
+    "bm25": ("키워드", "BM25"),
+    "rule": ("규칙", "조문 번호 · 제목"),
+}
+
+# 각 단계가 끝난 뒤, 다음 단계를 기다리는 동안 보여 줄 문구
+NEXT_STEP = {
+    "query": "세 가지 방법으로 조문을 찾는 중",
+    "search": "찾은 조문을 리랭커가 다시 채점하는 중",
+    "rerank": "답변을 작성하는 중",
+}
+
+
+def escape(value):
+    return html.escape(str(value))
+
+
+def query_stage(event):
+    keywords = "".join(
+        f"<span>{escape(word)}</span>" for word in event["keywords"]
+    )
+    return (
+        f"<p>{escape(event['question'])}</p>"
+        + (f'<div class="keywords">{keywords}</div>' if keywords else "")
+    )
+
+
+def search_stage(event):
+    columns = []
+
+    for key, (name, description) in METHODS.items():
+        docs = event["methods"][key]
+        rows = "".join(
+            f'<li title="{escape(doc["source"])}">{escape(doc["article"])}'
+            f'<small>{escape(doc["source"])}</small></li>'
+            for doc in docs
+        )
+        columns.append(
+            f'<div class="method {key}"><h4>{name} <small>{description}</small></h4>'
+            + (f"<ol>{rows}</ol>" if rows else "<p>해당 조문 없음</p>")
+            + "</div>"
+        )
+
+    return f'<div class="methods">{"".join(columns)}</div>'
+
+
+def rerank_stage(event):
+    rows = []
+
+    for rank, doc in enumerate(event["docs"], start=1):
+        moved = doc["before"] - rank
+        if moved > 0:
+            change = f"{doc['before']}위에서 {moved}계단 상승"
+        elif moved < 0:
+            change = f"{doc['before']}위에서 {-moved}계단 하락"
+        else:
+            change = "순위 유지"
+
+        tags = "".join(
+            f'<span class="tag {key}">{METHODS[key][0]}</span>'
+            for key in doc["methods"]
+        ) or '<span class="tag">참조</span>'
+
+        rows.append(
+            f'<li class="{"selected" if doc["selected"] else "dropped"}">'
+            f'<span class="rank">{rank}</span>'
+            f'<div class="doc"><strong>{escape(doc["article"])}</strong>'
+            f'<small>{escape(doc["source"])} · {change}</small>'
+            f'<div class="tags">{tags}</div></div>'
+            f'<div class="score"><i style="--score:{doc["score"]:.3f}"></i>'
+            f'<span>{doc["score"]:.2f}</span>'
+            f'<b>{"선택" if doc["selected"] else "제외"}</b></div></li>'
+        )
+
+    return f'<ol class="ranking">{"".join(rows)}</ol>'
+
+
+STAGES = {
+    "query": ("질문 이해", query_stage),
+    "search": ("세 가지 방법으로 검색", search_stage),
+    "rerank": ("리랭커가 질문과 조문을 함께 읽고 채점", rerank_stage),
+}
+
+
 def render_trace_event(event):
-    step, title, detail = (
-        html.escape(str(event.get(key, "")))
-        for key in ("step", "title", "detail")
-    )
+    title, body = STAGES[event["step"]]
     st.html(
-        f"""
-        <div class="trace">
-            <span class="trace-step">{step}</span>
-            <div><strong>{title}</strong><p>{detail}</p></div>
-        </div>
-        """
+        f'<section class="stage"><h3>{title}</h3>{body(event)}</section>'
     )
+
+
+def trace_label(trace):
+    """접힌 상태에서 보이는 한 줄 요약"""
+
+    docs = next((e["docs"] for e in trace if e["step"] == "rerank"), [])
+    if not docs:
+        return "검색 과정"
+    selected = sum(doc["selected"] for doc in docs)
+    return f"검색 과정: 후보 {len(docs)}개 중 {selected}개 선택"
 
 
 def render_evidence(docs):
@@ -134,7 +222,7 @@ def render_message(message):
             return
 
         if message.get("trace"):
-            with st.expander("검색 과정"):
+            with st.expander(trace_label(message["trace"])):
                 for event in message["trace"]:
                     render_trace_event(event)
 
@@ -152,7 +240,7 @@ def stream_response(question, history):
     message = {"role": "assistant", "content": "", "docs": [], "trace": []}
 
     with st.chat_message("assistant"):
-        status = st.status("관련 조문을 찾는 중")
+        status = st.status("질문을 이해하는 중", expanded=True)
         answer = st.empty()
 
         try:
@@ -173,9 +261,13 @@ def stream_response(question, history):
 
                     if event["type"] == "trace":
                         message["trace"].append(content)
-                        status.update(label=content["title"])
                         with status:
                             render_trace_event(content)
+                        # with를 벗어나면 완료로 바뀌므로 진행 중으로 되돌린다.
+                        status.update(
+                            label=NEXT_STEP[content["step"]],
+                            state="running",
+                        )
 
                     elif event["type"] == "answer":
                         message["content"] += content
@@ -187,12 +279,16 @@ def stream_response(question, history):
                     elif event["type"] == "error":
                         raise RuntimeError(content)
 
-            status.update(label="검색 과정", state="complete")
+            status.update(
+                label=trace_label(message["trace"]),
+                state="complete",
+                expanded=False,
+            )
             render_evidence(message["docs"])
 
         except Exception:
             logger.exception("chat request failed")
-            status.update(label="검색 과정", state="error")
+            status.update(label="검색 과정", state="error", expanded=False)
             answer.error(ERROR_TEXT)
             message.update(content=ERROR_TEXT, docs=[], error=True)
 

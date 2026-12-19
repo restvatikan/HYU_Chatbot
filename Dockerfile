@@ -12,8 +12,8 @@ COPY --chown=user requirements.txt .
 RUN pip install --no-cache-dir torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
-# 리랭커(약 2.3GB)를 이미지에 포함해 시작할 때마다 받지 않는다.
-RUN python -c "from sentence_transformers import CrossEncoder; CrossEncoder('BAAI/bge-reranker-v2-m3')"
+# 리랭커(약 0.6GB)를 이미지에 포함해 시작할 때마다 받지 않는다.
+RUN python -c "from sentence_transformers import CrossEncoder; CrossEncoder('nlpai-lab/KURE-Reranker-nano')"
 ENV HF_HUB_OFFLINE=1
 
 COPY --chown=user . .

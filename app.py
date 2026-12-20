@@ -241,6 +241,24 @@ def trace_label(trace):
     return "**검색 과정**"
 
 
+def candidate_note(methods, candidates):
+    """세 검색의 결과 수를 더한 값과 후보 수가 다른 이유"""
+
+    found = [
+        (doc["source"], doc["article"])
+        for docs in methods.values()
+        for doc in docs
+    ]
+    unique = len(set(found))
+    referenced = sum(not doc["methods"] for doc in candidates)
+    counts = (
+        ("중복 {} 제외", len(found) - unique),
+        ("하위 {} 제외", unique - (len(candidates) - referenced)),
+        ("참조 {} 추가", referenced),
+    )
+    return ", ".join(text.format(count) for text, count in counts if count > 0)
+
+
 def render_trace_summary(trace):
     """답변이 끝난 뒤에도 남는 검색 과정 요약"""
 
@@ -254,6 +272,7 @@ def render_trace_summary(trace):
     )
     candidates = steps["rerank"]["docs"]
     selected = [doc for doc in candidates if doc["selected"]]
+    note = candidate_note(steps["search"]["methods"], candidates)
     chips = "".join(
         f'<li title="{escape(doc["source"])}">{escape(doc["article"])}'
         f'<span>{doc["score"]:.2f}</span></li>'
@@ -262,7 +281,9 @@ def render_trace_summary(trace):
     st.html(
         '<section class="summary"><ol class="flow">'
         f'<li><h3>검색</h3><div class="tags">{found}</div></li>'
-        f"<li><h3>후보 조문</h3><strong>{len(candidates)}개</strong></li>"
+        f"<li><h3>후보 조문</h3><strong>{len(candidates)}개</strong>"
+        + (f"<small>{note}</small>" if note else "")
+        + "</li>"
         f"<li><h3>최종 근거</h3><strong>{len(selected)}개</strong></li>"
         f'</ol><ul class="chips">{chips}</ul></section>'
     )

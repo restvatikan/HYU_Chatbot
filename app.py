@@ -24,6 +24,8 @@ RULE_COUNT = len(list((BASE_DIR / "data").glob("*.txt")))
 EXAMPLES = json.loads((BASE_DIR / "examples.json").read_text(encoding="utf-8"))["examples"]
 # 재생할 때 기다리는 시간의 상한(초)
 MAX_REPLAY_WAIT = 2
+# 비밀번호 확인 표시를 보여 주는 시간(초)
+CONFIRM_SECONDS = 1.2
 
 ERROR_TEXT = {
     "invalid_key": "API 키가 올바르지 않거나 사용할 권한이 없습니다. 키를 다시 입력해 주세요.",
@@ -33,7 +35,7 @@ ERROR_TEXT = {
 
 
 st.set_page_config(
-    page_title="학칙문답",
+    page_title="Ask HYU",
     page_icon="📘",
     layout="centered",
 )
@@ -42,6 +44,8 @@ st.html(BASE_DIR / "style.css")
 st.session_state.setdefault("messages", [])
 # 직접 질문할 수 있는 상태인지: None, {"label": ..., "api_key": ...}
 st.session_state.setdefault("access", None)
+# 이용 방법을 고르는 동안 남겨 둔 질문. "답변 받기"를 누르면 답한다.
+st.session_state.setdefault("queued", None)
 # 지금 보는 화면: home, chat, about
 st.session_state.setdefault("view", "home")
 
@@ -61,34 +65,47 @@ def open_access_dialog():
             st.rerun()
         return
 
-    st.write("예시는 그냥 볼 수 있고, 직접 질문하려면 아래 중 하나가 필요합니다.")
-    key_tab, password_tab = st.tabs(["내 OpenAI API 키", "비밀번호"])
+    area = st.empty()
+    confirmed = None
 
-    with key_tab, st.form("key_form", border=False):
-        api_key = st.text_input(
-            "OpenAI API 키",
-            type="password",
-            placeholder="sk-...",
-            autocomplete="off",
-        ).strip()
-        st.caption(
-            "이 서버를 거쳐 OpenAI로만 보내며 저장하지 않습니다. "
-            "새로고침하면 지워집니다. 비용은 키 주인에게 청구됩니다."
-        )
-        if st.form_submit_button("이 키로 질문하기", type="primary", use_container_width=True):
-            if api_key.startswith("sk-") and api_key.isascii():
-                st.session_state.access = {"label": "내 API 키 사용 중", "api_key": api_key}
-                st.rerun()
-            st.error("sk-로 시작하는 API 키를 입력해 주세요.")
+    with area.container():
+        st.write("예시는 그냥 볼 수 있고, 직접 질문하려면 아래 중 하나가 필요합니다.")
+        key_tab, password_tab = st.tabs(["내 OpenAI API 키", "비밀번호"])
 
-    with password_tab, st.form("password_form", border=False):
-        password = st.text_input("비밀번호", type="password")
-        st.caption("비밀번호를 받은 분은 API 키 없이 이용할 수 있습니다.")
-        if st.form_submit_button("들어가기", type="primary", use_container_width=True):
-            if ACCESS_PASSWORD and password == ACCESS_PASSWORD:
-                st.session_state.access = {"label": "비밀번호로 이용 중", "api_key": None}
-                st.rerun()
-            st.error("비밀번호가 올바르지 않습니다.")
+        with key_tab, st.form("key_form", border=False):
+            api_key = st.text_input(
+                "OpenAI API 키",
+                type="password",
+                placeholder="sk-...",
+                autocomplete="off",
+            ).strip()
+            st.caption(
+                "이 서버를 거쳐 OpenAI로만 보내며 저장하지 않습니다. "
+                "새로고침하면 지워집니다. 비용은 키 주인에게 청구됩니다."
+            )
+            if st.form_submit_button("이 키 사용하기", type="primary", use_container_width=True):
+                if api_key.startswith("sk-") and api_key.isascii():
+                    st.session_state.access = {"label": "내 API 키 사용 중", "api_key": api_key}
+                    # 맞는 키인지는 첫 질문 때 알 수 있다.
+                    confirmed = "API 키를 입력했습니다"
+                else:
+                    st.error("sk-로 시작하는 API 키를 입력해 주세요.")
+
+        with password_tab, st.form("password_form", border=False):
+            password = st.text_input("비밀번호", type="password")
+            st.caption("비밀번호를 받은 분은 API 키 없이 이용할 수 있습니다.")
+            if st.form_submit_button("확인", type="primary", use_container_width=True):
+                if ACCESS_PASSWORD and password == ACCESS_PASSWORD:
+                    st.session_state.access = {"label": "비밀번호로 이용 중", "api_key": None}
+                    confirmed = "비밀번호가 확인되었습니다"
+                else:
+                    st.error("비밀번호가 올바르지 않습니다.")
+
+    if confirmed:
+        area.html(f'<p class="confirmed" role="status">{confirmed}</p>')
+        time.sleep(CONFIRM_SECONDS)
+        # 답변을 시작하지 않고 화면만 다시 그려 창을 바로 닫는다.
+        st.rerun()
 
 
 # =========================================================
@@ -392,6 +409,7 @@ def go(view):
 
 def start_new_chat():
     st.session_state.messages = []
+    st.session_state.queued = None
     go("home")
 
 
@@ -400,7 +418,7 @@ def render_nav():
 
     with st.container(key="nav"):
         brand, about, new_chat, setting = st.columns(4, vertical_alignment="center")
-        brand.button("학칙문답", key="brand", help="홈으로", on_click=go, args=("home",))
+        brand.button("Ask HYU", key="brand", help="홈으로", on_click=go, args=("home",))
         about.button("작동 원리", key="about_link", on_click=go, args=("about",))
         new_chat.button(
             "새 대화",
@@ -415,10 +433,26 @@ def render_nav():
 def ask(question):
     """질문을 넘겨 두고 대화 화면으로 간다. 이용 방법을 고르기 전이면 먼저 묻는다."""
 
-    st.session_state.pending = question
     if st.session_state.access:
+        st.session_state.pending = question
         st.rerun()
+    st.session_state.queued = question
     open_access_dialog()
+
+
+def answer_queued():
+    st.session_state.pending = st.session_state.queued
+
+
+def render_queued():
+    """이용 방법을 고른 뒤, 먼저 입력해 둔 질문을 답변 받기 버튼과 함께 보여 준다."""
+
+    if not (st.session_state.queued and st.session_state.access):
+        return
+
+    with st.container(key="queued"):
+        st.text(st.session_state.queued)
+        st.button("답변 받기", key="answer_queued", type="primary", on_click=answer_queued)
 
 
 def render_home():
@@ -433,6 +467,15 @@ def render_home():
             """
         )
         question = st.chat_input("학칙에 대해 질문하세요", key="home_input")
+        render_queued()
+        st.html(
+            """
+            <p class="notice">
+                학교 공식 서비스가 아닙니다.
+                중요한 내용은 규정 원문과 담당 부서에서 확인하세요.
+            </p>
+            """
+        )
 
         if st.session_state.messages:
             st.button(
@@ -463,15 +506,6 @@ def render_home():
                 ):
                     st.session_state.example = example
                     st.rerun()
-
-        st.html(
-            """
-            <p class="notice">
-                학교 공식 서비스가 아닙니다.
-                중요한 내용은 규정 원문과 담당 부서에서 확인하세요.
-            </p>
-            """
-        )
 
     if question:
         ask(question)
@@ -527,6 +561,9 @@ def render_chat(question, example):
     for message in messages:
         render_message(message)
 
+    if not typed:
+        render_queued()
+
     if typed:
         if st.session_state.access:
             question = typed
@@ -546,11 +583,11 @@ def render_chat(question, example):
         add_turn(question, live_events(question, history))
 
 
-# 다른 화면에서 넘겨받은 질문이나 예시. 이용 방법을 고르지 않고 닫았으면 버린다.
+# 다른 화면에서 넘겨받은 질문이나 예시
 pending = st.session_state.pop("pending", None)
-pending = pending if st.session_state.access else None
 example = st.session_state.pop("example", None)
 if pending or example:
+    st.session_state.queued = None
     go("chat")
 
 render_nav()

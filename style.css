@@ -280,9 +280,69 @@
 }
 
 .st-key-home p.notice {
-    margin: 1.5rem 0 0;
-    color: var(--ink-faint);
+    margin: 0.625rem 0 0;
     font-size: 0.8125rem;
+}
+
+/* ---------- 이용 방법 확인 ---------- */
+
+.confirmed {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: 2.5rem 0 3rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.confirmed::before {
+    content: "";
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.5 3.5L17 9'/%3E%3C/svg%3E") center / 80% no-repeat;
+    animation: confirm-in 0.3s ease-out;
+}
+
+@keyframes confirm-in {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+.st-key-queued {
+    gap: 0.75rem;
+    margin: 1rem 0 0.5rem;
+    padding: 1rem 1.125rem;
+    border-radius: 12px;
+    background: var(--blue-tint);
+}
+
+.st-key-queued [data-testid="stText"],
+.st-key-queued [data-testid="stText"] * {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: keep-all;
+}
+
+.st-key-queued [data-testid="stButton"] button {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #ffffff;
+}
+
+.st-key-queued [data-testid="stButton"] button p {
+    margin: 0;
+    color: inherit;
+    font-size: 0.9375rem;
+}
+
+.st-key-queued [data-testid="stButton"] button:hover {
+    background: var(--blue-dark);
 }
 
 /* ---------- 작동 원리 ---------- */
@@ -609,7 +669,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :is(.stage, .summary) {
+    .stage,
+    .summary,
+    .confirmed::before {
         animation: none;
     }
 }

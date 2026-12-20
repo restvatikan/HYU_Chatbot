@@ -94,6 +94,7 @@ flowchart TD
 | `ingest.py` | 조문 분리, 임베딩 인덱스 생성 |
 | `server.py` | 검색, 재순위화, 답변 생성 (FastAPI) |
 | `app.py`, `style.css` | 채팅 화면 (Streamlit) |
+| `about.html` | 작동 원리 화면의 내용 |
 | `record_examples.py`, `examples.json` | 첫 화면 예시의 실행 기록 |
 | `eval/` | 평가 질문 세트, 리랭커 비교 스크립트 |
 | `data/` | 학칙 및 시행세칙 본문 |
@@ -118,6 +119,8 @@ python ingest.py           # 1. 인덱스 다시 만들기
 python server.py           # 2. 서버 실행 (다른 터미널)
 python record_examples.py  # 3. 예시 다시 기록하기
 ```
+
+`about.html`에 적힌 조문 수와 기준 월도 함께 고칩니다.
 
 ## 배포
 

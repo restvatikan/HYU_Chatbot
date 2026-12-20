@@ -152,6 +152,21 @@
     letter-spacing: -0.03em;
 }
 
+/* 이용 상태 문구가 길어져도 한 줄에 들어가게 한다. */
+@media (max-width: 480px) {
+    .st-key-nav [data-testid="stHorizontalBlock"] {
+        gap: 0;
+    }
+
+    .st-key-nav [data-testid="stColumn"]:not(:first-child) button {
+        padding-inline: 0.4375rem;
+    }
+
+    .st-key-nav [data-testid="stColumn"]:not(:first-child) button p {
+        font-size: 0.875rem;
+    }
+}
+
 /* ---------- 홈 ---------- */
 
 .st-key-home {
@@ -268,6 +283,178 @@
     margin: 1.5rem 0 0;
     color: var(--ink-faint);
     font-size: 0.8125rem;
+}
+
+/* ---------- 작동 원리 ---------- */
+
+.st-key-about {
+    padding-top: 2rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.st-key-about :is(header, section) > :is(h1, h2, h3, p) {
+    padding: 0;
+    letter-spacing: -0.02em;
+}
+
+.st-key-about header h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    font-weight: 750;
+}
+
+.st-key-about section > h2 {
+    margin: 3.5rem 0 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.st-key-about section > h3 {
+    margin: 1.75rem 0 0.25rem;
+    font-size: 1.0625rem;
+    font-weight: 650;
+}
+
+.st-key-about :is(header, section) > p {
+    margin: 0.5rem 0 0.75rem;
+    color: var(--ink-soft);
+    letter-spacing: 0;
+}
+
+.st-key-about .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin: 1.25rem 0 0;
+}
+
+.st-key-about .numbers dt {
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.st-key-about header small {
+    color: var(--ink-faint);
+    font-size: 0.8125rem;
+}
+
+.st-key-about .numbers dd {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pipeline {
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+    margin: 1rem 0 1.25rem;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+/* 단계 사이의 화살표 */
+.pipeline > * + * {
+    position: relative;
+}
+
+.pipeline > * + *::before {
+    content: "↓";
+    position: absolute;
+    top: -1.5rem;
+    left: 50%;
+    color: var(--ink-faint);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    transform: translateX(-50%);
+}
+
+.pipeline .node {
+    min-width: min(17rem, 100%);
+    padding: 0.625rem 1rem;
+    border-radius: 8px;
+    background: #f2f5f8;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.pipeline .plain {
+    border: 1px solid var(--line);
+    background: var(--page);
+}
+
+.pipeline .node b {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 650;
+}
+
+.pipeline .node small {
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+}
+
+.pipeline .branches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.pipeline .branches .node {
+    min-width: 0;
+    padding-inline: 0.5rem;
+    border-top: 3px solid var(--method);
+    background: var(--method-tint);
+}
+
+.pipeline .branches b {
+    color: var(--method);
+}
+
+.st-key-about .question {
+    width: fit-content;
+    padding: 0.625rem 1rem;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--blue);
+    color: #ffffff;
+}
+
+.st-key-about blockquote {
+    margin: 0.5rem 0 0;
+    padding: 0 0 0 1rem;
+    border-left: 2px solid var(--blue);
+}
+
+.st-key-about table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.st-key-about :is(th, td) {
+    padding: 0.625rem 0.75rem 0.625rem 0;
+    border: 0;
+    border-block: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: left;
+    vertical-align: top;
+}
+
+.st-key-about th {
+    width: 8rem;
+    color: var(--ink-soft);
+    font-weight: 500;
+}
+
+.st-key-about ul {
+    margin: 0;
+    padding-left: 1.125rem;
+    color: var(--ink-soft);
 }
 
 /* ---------- 메시지 ---------- */

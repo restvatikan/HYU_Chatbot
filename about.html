@@ -1,0 +1,112 @@
+<header>
+    <h1>작동 원리</h1>
+    <p>질문과 관련된 조문을 찾고, 그 조문만 근거로 답하는 <b>Hybrid RAG</b> 챗봇입니다.</p>
+    <dl class="numbers">
+        <div><dt>규정</dt><dd>$rules개</dd></div>
+        <div><dt>조문</dt><dd>564개</dd></div>
+        <div><dt>검색용 조각</dt><dd>603개</dd></div>
+    </dl>
+    <small>2026년 12월 기준</small>
+</header>
+
+<section>
+    <h2>아키텍처</h2>
+    <div class="pipeline">
+        <div class="node plain"><b>질문</b><small>이전 대화 포함</small></div>
+        <div class="node"><b>질의 작성</b><small>gpt-6-luna</small></div>
+        <div class="branches">
+            <div class="node dense"><b>의미 검색</b><small>Dense · text-embedding-3-small</small></div>
+            <div class="node bm25"><b>키워드 검색</b><small>BM25 · 한글 두 글자 단위</small></div>
+            <div class="node rule"><b>규칙 검색</b><small>규정명 · 조문 번호 · 제목</small></div>
+        </div>
+        <div class="node"><b>순위 결합</b><small>RRF · 본문이 참조하는 조문 추가</small></div>
+        <div class="node"><b>리랭킹</b><small>KURE-Reranker-nano</small></div>
+        <div class="node"><b>답변 생성</b><small>gpt-6-luna</small></div>
+        <div class="node plain"><b>답변과 근거 조문</b></div>
+    </div>
+    <p>
+        화면은 Streamlit, 검색과 답변은 FastAPI가 맡습니다.
+        두 서버와 리랭커는 Hugging Face Space의 Docker 컨테이너 하나에서 실행되고,
+        질의 작성·임베딩·답변 생성만 OpenAI API를 호출합니다.
+        각 단계의 결과는 끝나는 대로 스트리밍해 화면에 보여 줍니다.
+    </p>
+</section>
+
+<section>
+    <h2>질문 하나가 답이 되기까지</h2>
+    <p>첫 화면의 예시를 실제로 실행한 기록입니다.</p>
+    <p class="question">$question</p>
+
+    <h3>1. 질의 작성</h3>
+    <p>
+        일상 표현을 학칙 용어로 넓힙니다. "그럼 부전공은?"처럼 앞 대화에 기댄 질문은
+        생략된 말을 채워 완전한 질문으로 고쳐 씁니다.
+    </p>
+    $keywords
+
+    <h3>2. 하이브리드 검색</h3>
+    <p>
+        의미 검색은 표현이 달라도 뜻이 가까운 조문을, 키워드 검색은 같은 단어가 나오는 조문을,
+        규칙 검색은 질문이 가리킨 규정과 조문을 찾습니다. 서로 놓치는 것을 채워 줍니다.
+        아래는 방법마다 상위 3개입니다.
+    </p>
+    $search
+
+    <h3>3. 순위 결합과 리랭킹</h3>
+    <p>
+        점수 기준이 다른 세 결과를 순위만으로 합치고(Reciprocal Rank Fusion),
+        Cross-Encoder가 질문과 조문을 함께 읽어 다시 채점합니다.
+        최대 4개를 근거로 쓰고, 점수가 0.1보다 낮은 조문은 뺍니다.
+        아래는 후보 $candidates개 중 상위 6개입니다.
+    </p>
+    $ranking
+
+    <h3>4. 답변 생성</h3>
+    <p>
+        고른 조문만 근거로 답하고, 근거에 없는 내용은 확인되지 않는다고 답하게 합니다.
+        검색은 작은 조각으로 하되 답변에는 조문 전체를 전달합니다(Parent Document 방식).
+    </p>
+    <blockquote>$answer</blockquote>
+</section>
+
+<section>
+    <h2>모델과 기술</h2>
+    <table>
+        <tr><th>질의 작성, 답변</th><td><b>gpt-6-luna</b> (추론 강도 low)</td></tr>
+        <tr><th>임베딩</th><td><b>text-embedding-3-small</b>. 조문 벡터는 미리 만들어 저장소에 포함</td></tr>
+        <tr><th>리랭커</th><td><b>KURE-Reranker-nano</b>. 한국어 Cross-Encoder, 서버 CPU에서 실행</td></tr>
+        <tr><th>검색</th><td>NumPy, rank-bm25, LangChain</td></tr>
+        <tr><th>서버, 화면</th><td>FastAPI, Streamlit</td></tr>
+        <tr><th>배포</th><td>GitHub Actions, Docker, Hugging Face Spaces</td></tr>
+    </table>
+</section>
+
+<section>
+    <h2>만들면서 해결한 문제</h2>
+    <h3>규정을 늘리자 정답이 후보에서 빠졌습니다</h3>
+    <p>
+        규정을 25개에서 47개로 늘리자 비슷한 "성적평가" 조문이 많아져,
+        재수강 조문을 검색에서 찾고도 리랭커에 넘기지 못했습니다.
+        의미 검색과 키워드 검색이 찾은 조문을 모두 채점하도록 후보를 늘렸습니다.
+    </p>
+    <h3>긴 조문의 예외가 답변에서 빠졌습니다</h3>
+    <p>
+        긴 조문은 나눠서 검색하는데, 찾은 조각만 전달하면 뒤쪽의 "다만, …" 같은 단서가 사라졌습니다.
+        검색은 조각으로 하고 답변에는 조문 전체를 넘기도록 바꿨습니다.
+    </p>
+    <h3>고쳐 쓴 질문이 엉뚱한 규정을 가리켰습니다</h3>
+    <p>
+        모델이 후속 질문에 "한양대학교 학칙과 시행세칙에서"를 덧붙이자,
+        규칙 검색이 이를 '한양대학교 학칙'이라는 규정으로 받아들였습니다.
+        이런 군말을 지우고, 규정이 여럿 잡히면 번갈아 뽑아 한 규정이 자리를 독차지하지 않게 했습니다.
+    </p>
+</section>
+
+<section>
+    <h2>한계</h2>
+    <ul>
+        <li>규정 본문만 검색합니다. 별표와 별지, 부칙은 포함하지 않습니다.</li>
+        <li>규정집이 바뀌어도 자동으로 반영되지 않습니다. 근거 조문에 적힌 개정일을 확인하세요.</li>
+        <li>언어 모델이 쓴 답변이라 틀릴 수 있습니다. 학교 공식 서비스가 아니므로 중요한 내용은 담당 부서에 확인하세요.</li>
+    </ul>
+</section>

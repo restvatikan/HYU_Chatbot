@@ -4,6 +4,7 @@ import logging
 import os
 import time
 from pathlib import Path
+from string import Template
 
 import requests
 import streamlit as st
@@ -41,7 +42,7 @@ st.html(BASE_DIR / "style.css")
 st.session_state.setdefault("messages", [])
 # 직접 질문할 수 있는 상태인지: None, {"label": ..., "api_key": ...}
 st.session_state.setdefault("access", None)
-# 지금 보는 화면: home, chat
+# 지금 보는 화면: home, chat, about
 st.session_state.setdefault("view", "home")
 
 
@@ -398,8 +399,9 @@ def render_nav():
     access = st.session_state.access
 
     with st.container(key="nav"):
-        brand, new_chat, setting = st.columns(3, vertical_alignment="center")
+        brand, about, new_chat, setting = st.columns(4, vertical_alignment="center")
         brand.button("학칙문답", key="brand", help="홈으로", on_click=go, args=("home",))
+        about.button("작동 원리", key="about_link", on_click=go, args=("about",))
         new_chat.button(
             "새 대화",
             key="new_chat",
@@ -475,6 +477,42 @@ def render_home():
         ask(question)
 
 
+def render_about():
+    turn = EXAMPLES[1]["turns"][0]
+    steps = {
+        event["content"]["step"]: event["content"]
+        for event in turn["events"]
+        if event["type"] == "trace"
+    }
+    candidates = steps["rerank"]["docs"]
+    methods = {key: docs[:3] for key, docs in steps["search"]["methods"].items()}
+    answer = "".join(
+        event["content"] for event in turn["events"] if event["type"] == "answer"
+    )
+    keywords = "".join(
+        f"<span>{escape(word)}</span>" for word in steps["query"]["keywords"]
+    )
+    page = Template((BASE_DIR / "about.html").read_text(encoding="utf-8"))
+
+    with st.container(key="about"):
+        st.html(
+            page.substitute(
+                rules=RULE_COUNT,
+                question=escape(turn["question"]),
+                keywords=f'<div class="stage keywords">{keywords}</div>',
+                search=f'<div class="stage">{search_stage({"methods": methods})}</div>',
+                candidates=len(candidates),
+                ranking=f'<div class="stage">{rerank_stage({"docs": candidates[:6]})}</div>',
+                answer=escape(answer.strip()),
+            )
+        )
+        # st.html의 링크는 새 탭으로 열리지 않아 따로 둔다.
+        st.markdown(
+            "[GitHub에서 코드 보기](https://github.com/restvatikan/HYU_Chatbot) · "
+            "[한양대학교 규정집](https://portal.hanyang.ac.kr/huas/iycy/ruleBook.do)"
+        )
+
+
 def add_turn(question, events, replay=False):
     user_message = {"role": "user", "content": question}
     render_message(user_message)
@@ -517,11 +555,15 @@ if pending or example:
 
 render_nav()
 
-# 대화 화면으로 넘어갈 때 홈이 남아 보이지 않게 자리를 비운다.
+# 다른 화면으로 넘어갈 때 이전 화면이 남아 보이지 않게 자리를 비운다.
 home = st.empty()
+about = st.empty()
 
 if st.session_state.view == "home":
     with home.container():
         render_home()
+elif st.session_state.view == "about":
+    with about.container():
+        render_about()
 else:
     render_chat(pending, example)

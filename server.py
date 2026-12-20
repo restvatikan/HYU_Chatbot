@@ -49,6 +49,10 @@ REASONING_EFFORT = "low"
 RERANKER_MODEL = "nlpai-lab/KURE-Reranker-nano"
 # 이 점수보다 낮은 조문은 근거로 쓰지 않는다.
 MIN_RERANK_SCORE = 0.1
+NO_EVIDENCE_ANSWER = (
+    "관련 규정을 찾지 못했습니다. "
+    "학칙이나 시행세칙에 대해 질문해 주세요."
+)
 DENSE_K = int(
     os.getenv("DENSE_K", "6")
 )
@@ -1375,12 +1379,14 @@ async def generate_chat_stream(
                 reverse=True,
             )
 
-            # 관련 없는 조문까지 근거로 쓰지 않는다. 1위는 항상 남긴다.
+            # 관련 없는 조문은 1위라도 근거로 쓰지 않는다.
+            # 조문 번호를 직접 적은 질문은 점수가 낮아도 1위를 남긴다.
             final_docs = [
                 doc
                 for index, (doc, score)
                 in enumerate(scored_docs[:FINAL_DOCS])
-                if index == 0 or score >= MIN_RERANK_SCORE
+                if score >= MIN_RERANK_SCORE
+                or (index == 0 and article_rule_results)
             ]
 
             if article_rule_results and is_article_lookup(question):
@@ -1400,6 +1406,12 @@ async def generate_chat_stream(
             ),
         )
 
+        # 근거가 없으면 답을 지어내지 않도록 답변 모델을 부르지 않는다.
+        if not final_docs:
+            yield ndjson("answer", NO_EVIDENCE_ANSWER)
+            yield ndjson("docs", [])
+            return
+
         # =================================================
         # 6. 최종 규정 원문 구성
         # =================================================
@@ -1415,22 +1427,13 @@ async def generate_chat_stream(
                 f"[본문]\n{doc.metadata['body']}"
             )
 
-        if context_parts:
-
-            context_text = (
-                "\n\n"
-                "--------------------"
-                "\n\n"
-            ).join(
-                context_parts
-            )
-
-        else:
-
-            context_text = (
-                "현재 질문과 직접 관련된 규정 원문을 "
-                "선별하지 못했습니다."
-            )
+        context_text = (
+            "\n\n"
+            "--------------------"
+            "\n\n"
+        ).join(
+            context_parts
+        )
 
         # =================================================
         # 7. GPT
@@ -1442,7 +1445,7 @@ async def generate_chat_stream(
 답변 방식
 1. 첫 문장에서 질문에 바로 답하세요. 묻지 않은 내용은 나열하지 마세요.
 2. 간결하게 "~합니다"체로 쓰세요. 한두 문단이면 충분하고, 조건이 여러 개일 때만 목록을 쓰세요. "결론:" 같은 제목은 붙이지 마세요.
-3. 예외는 답이 크게 달라지는 것만 짧게 덧붙이세요. 캠퍼스마다 기준이 다르면 나눠서 알려 주세요.
+3. 예외는 답이 크게 달라지는 것만 짧게 덧붙이세요. 기간, 횟수, 학점의 한도를 묻는 질문이면 원문에서 그 한도에 산입하지 않거나 한도를 넘길 수 있는 경우를 찾아 함께 밝히세요. 캠퍼스마다 기준이 다르면 나눠서 알려 주세요.
 4. 근거는 첫 문장에서 "다중전공 시행세칙 제7조에 따르면"처럼 규정명과 조문으로 밝히고, 끝에서 되풀이하지 마세요.
 
 정확성
@@ -1485,6 +1488,9 @@ async def generate_chat_stream(
 
 [사용자 질문]
 {question}
+
+답하기 전에 근거로 쓸 호(1., 2., …)가 속한 항의 첫머리를 다시 읽고, 거기 적힌 조건과 산입 여부도 답에 반영하세요.
+질문에 해당하지 않는 예외와 세부 조건은 나열하지 말고, 꼭 필요하면 한 문장으로 줄이세요.
 """.strip(),
                     ),
                 ]

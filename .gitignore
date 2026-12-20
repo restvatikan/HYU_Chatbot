@@ -5,3 +5,4 @@ venv/
 .claude/
 .streamlit/secrets.toml
 eval/results.jsonl
+eval/search_results.jsonl

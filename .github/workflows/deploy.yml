@@ -38,11 +38,18 @@ jobs:
           header = Path(".github/space-header.md").read_text(encoding="utf-8")
           readme.write_text(header + readme.read_text(encoding="utf-8"), encoding="utf-8")
 
-          HfApi().upload_folder(
+          api = HfApi()
+          api.upload_folder(
               repo_id="restvatikan/hanyang-chatbot",
               repo_type="space",
               folder_path=".",
               ignore_patterns=[".github/**"],
               delete_patterns="*",
+              commit_message="Deploy ${{ github.sha }}",
+          )
+          # 변경 기록은 GitHub에 있으므로 Space에는 최신 상태만 둔다.
+          api.super_squash_history(
+              repo_id="restvatikan/hanyang-chatbot",
+              repo_type="space",
               commit_message="Deploy ${{ github.sha }}",
           )

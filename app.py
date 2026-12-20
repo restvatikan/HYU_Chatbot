@@ -8,6 +8,7 @@ from string import Template
 
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -40,6 +41,27 @@ st.set_page_config(
     layout="centered",
 )
 st.html(BASE_DIR / "style.css")
+
+
+def add_script(path):
+    """st.html은 스크립트를 실행하지 않으므로, 보이지 않는 프레임을 거쳐 한 번만 넣는다."""
+
+    code = json.dumps(path.read_text(encoding="utf-8")).replace("</", "<\\/")
+    components.html(
+        f"""<script>
+        const page = window.parent.document;
+        if (!page.getElementById("{path.stem}-script")) {{
+            const script = page.createElement("script");
+            script.id = "{path.stem}-script";
+            script.textContent = {code};
+            page.head.append(script);
+        }}
+        </script>""",
+        height=0,
+    )
+
+
+add_script(BASE_DIR / "scroll.js")
 
 st.session_state.setdefault("messages", [])
 # 직접 질문할 수 있는 상태인지: None, {"label": ..., "api_key": ...}
@@ -132,9 +154,6 @@ NEXT_STEP = {
 }
 
 
-TRACE_LABEL = "과정 자세히 보기"
-
-
 def escape(value):
     return html.escape(str(value))
 
@@ -211,6 +230,15 @@ def render_trace_event(event):
     st.html(
         f'<section class="stage"><h3>{title}</h3>{body(event)}</section>'
     )
+
+
+def trace_label(trace):
+    """접힌 검색 과정의 제목. 펼쳐 보기/접기 표시는 style.css에서 붙인다."""
+
+    for event in trace:
+        if event["step"] == "rerank":
+            return f"**검색 과정** · 후보 {len(event['docs'])}개의 순위와 점수"
+    return "**검색 과정**"
 
 
 def render_trace_summary(trace):
@@ -291,7 +319,7 @@ def render_message(message):
 
         if message.get("trace"):
             render_trace_summary(message["trace"])
-            with st.expander(TRACE_LABEL):
+            with st.expander(trace_label(message["trace"])):
                 for event in message["trace"]:
                     render_trace_event(event)
 
@@ -386,7 +414,7 @@ def stream_response(events, replay=False):
 
         if message.get("error"):
             message.update(content=ERROR_TEXT[message["error"]], docs=[])
-            status.update(label=TRACE_LABEL, state="error", expanded=False)
+            status.update(label=trace_label(message["trace"]), state="error", expanded=False)
             answer.error(message["content"])
             if message["error"] == "invalid_key":
                 # 상단 바의 이용 상태까지 다시 그린다.
@@ -395,7 +423,7 @@ def stream_response(events, replay=False):
         else:
             with summary:
                 render_trace_summary(message["trace"])
-            status.update(label=TRACE_LABEL, state="complete", expanded=False)
+            status.update(label=trace_label(message["trace"]), state="complete", expanded=False)
             render_evidence(message["docs"])
 
 

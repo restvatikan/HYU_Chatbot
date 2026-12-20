@@ -159,7 +159,7 @@ MRR은 4위까지만 계산했습니다. 정답이 1위면 1점, 2위면 1/2점,
 | --- | --- |
 | `ingest.py` | 조문 분리, 임베딩 인덱스 생성 |
 | `server.py` | 검색, 재순위화, 답변 생성 (FastAPI) |
-| `app.py`, `style.css` | 채팅 화면 (Streamlit) |
+| `app.py`, `style.css`, `scroll.js` | 채팅 화면 (Streamlit) |
 | `about.html` | 작동 원리 화면의 내용 |
 | `docs/` | README 그림 |
 | `record_examples.py`, `examples.json` | 첫 화면 예시의 실행 기록 |
